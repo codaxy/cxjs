@@ -35,6 +35,18 @@ export interface SliderConfig extends FieldConfig {
    /** Maximum allowed value. Default is `100`. */
    maxValue?: NumberProp;
 
+   /**
+    * Minimum distance between the `from` and `to` values of a range slider, e.g. to keep the handles from overlapping.
+    * A handle moved closer to the other one pushes it along. Default is `0`.
+    */
+   minDistance?: NumberProp;
+
+   /**
+    * Maximum distance between the `from` and `to` values of a range slider, i.e. the widest range that can be selected.
+    * A handle moved away from the other one pulls it along.
+    */
+   maxDistance?: NumberProp;
+
    /** Style object to be applied on the selected axis range. */
    rangeStyle?: StyleProp;
 
@@ -108,6 +120,8 @@ export class Slider extends Field<SliderConfig, FieldInstance<Slider>> {
             step: undefined,
             minValue: undefined,
             maxValue: undefined,
+            minDistance: undefined,
+            maxDistance: undefined,
             increment: undefined,
             incrementPercentage: undefined,
             wheel: undefined,
@@ -365,17 +379,7 @@ class SliderComponent extends VDOM.Component<SliderComponentProps, SliderCompone
          e,
          (e) => {
             let { value } = this.getValues(e, widget.vertical ? dy : dx);
-            if (handle === "from") {
-               if (instance.set("from", value)) this.setState({ from: value });
-               if (value > this.state.to) {
-                  if (instance.set("to", value)) this.setState({ to: value });
-               }
-            } else if (handle === "to") {
-               if (instance.set("to", value)) this.setState({ to: value });
-               if (value < this.state.from) {
-                  if (instance.set("from", value)) this.setState({ from: value });
-               }
-            }
+            this.moveHandle(handle, value);
             tooltipMouseMove(e, instance, tooltip, { tooltipName, target: handleEl });
          },
          (e: any) => {
@@ -418,11 +422,47 @@ class SliderComponent extends VDOM.Component<SliderComponentProps, SliderCompone
       };
    }
 
+   // Moves the handle to the value. In a range slider, the other handle is pushed or pulled along to keep the
+   // distance between the handles within minDistance and maxDistance. If the other handle would leave the slider,
+   // the moved handle stops instead.
+   moveHandle(handle: "from" | "to", value: number, options?: { immediate?: boolean }): void {
+      let { instance } = this.props;
+      let { data, widget } = instance;
+      let { from, to } = this.state;
+
+      if (handle == "from") from = value;
+      else to = value;
+
+      if (widget.showFrom && widget.showTo) {
+         let { minValue, maxValue } = data;
+         let minDistance = Math.min(Math.max(data.minDistance || 0, 0), maxValue - minValue);
+         let maxDistance = data.maxDistance ?? Infinity;
+         if (handle == "from") {
+            from = Math.min(from, maxValue - minDistance);
+            to = Math.max(Math.min(to, from + maxDistance), from + minDistance);
+         } else {
+            to = Math.max(to, minValue + minDistance);
+            from = Math.min(Math.max(from, to - maxDistance), to - minDistance);
+         }
+      }
+
+      if (from !== this.state.from && instance.set("from", from, options)) this.setState({ from });
+      if (to !== this.state.to && instance.set("to", to, options)) this.setState({ to });
+   }
+
    onClick(e: React.MouseEvent): void {
       let { instance } = this.props;
       let { data, widget } = instance;
       if (!data.disabled && !data.readOnly) {
          let { value } = this.getValues(e);
+
+         // in a range slider, the handle closer to the click is moved
+         if (widget.showFrom && widget.showTo) {
+            let { from, to } = this.state;
+            this.moveHandle(value - from < to - value ? "from" : "to", value, { immediate: true });
+            return;
+         }
+
          this.props.instance.set("value", value, { immediate: true });
 
          if (widget.showFrom) {
