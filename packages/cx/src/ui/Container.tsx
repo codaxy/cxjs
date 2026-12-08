@@ -194,6 +194,7 @@ export class ContainerBase<
    }
 }
 
+ContainerBase.prototype.isContainer = true;
 ContainerBase.prototype.trimWhitespace = true;
 ContainerBase.prototype.plainText = true;
 ContainerBase.prototype.styled = false;
