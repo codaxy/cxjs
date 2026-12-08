@@ -50,10 +50,16 @@ function getNumberFormatter(options: Intl.NumberFormatOptions, flags?: string): 
 
    if (!accounting && !zeroAsNull) return (value) => formatter.format(value);
 
-   // Compact notation applies the fraction digits to the shortened value, so only exact zero counts there.
+   // Compact notation applies the fraction digits to the shortened value, and significant digits never
+   // round a value to zero, so only exact zero counts there.
    let zeroLimit = Number.MIN_VALUE;
-   let { maximumFractionDigits } = options;
-   if (flagOptions?.notation != "compact" && maximumFractionDigits != null && maximumFractionDigits >= 0) {
+   let { maximumFractionDigits, maximumSignificantDigits } = options;
+   if (
+      flagOptions?.notation != "compact" &&
+      maximumSignificantDigits == null &&
+      maximumFractionDigits != null &&
+      maximumFractionDigits >= 0
+   ) {
       // percentages are multiplied by 100 before rounding
       zeroLimit = 5 / 10 ** (maximumFractionDigits + (options.style == "percent" ? 3 : 1));
    }
@@ -82,6 +88,22 @@ function getNumberFormatter(options: Intl.NumberFormatOptions, flags?: string): 
          : formatter.format(value < zeroLimit ? 0 : value);
 }
 
+// Resolves the digit arguments of number formats. With the `s` flag they count significant digits
+// instead of fraction digits.
+function resolveDigits(minDigits: any, maxDigits: any, flags?: string): Intl.NumberFormatOptions {
+   if (flags == null || flags.indexOf("s") < 0) return resolveMinMaxFractionDigits(minDigits, maxDigits);
+
+   let min = minDigits != null && minDigits !== "" ? Number(minDigits) : undefined;
+   let max = maxDigits != null && maxDigits !== "" ? Number(maxDigits) : undefined;
+   if (min != null && (max == null || max < min)) max = min;
+   if (max == null) max = 3;
+
+   let clamp = (digits: number) => Math.min(21, Math.max(1, digits));
+   let result: Intl.NumberFormatOptions = { maximumSignificantDigits: clamp(max) };
+   if (min != null) result.minimumSignificantDigits = clamp(min);
+   return result;
+}
+
 export function enableCultureSensitiveFormatting() {
    if (cultureSensitiveFormatsRegistered) return;
 
@@ -89,18 +111,18 @@ export function enableCultureSensitiveFormatting() {
 
    Fmt.registerFactory(
       ["number", "n"],
-      (format: any, minimumFractionDigits?: any, maximumFractionDigits?: any, flags?: string) =>
-         getNumberFormatter(resolveMinMaxFractionDigits(minimumFractionDigits, maximumFractionDigits), flags),
+      (format: any, minDigits?: any, maxDigits?: any, flags?: string) =>
+         getNumberFormatter(resolveDigits(minDigits, maxDigits, flags), flags),
    );
 
    Fmt.registerFactory(
       "currency",
-      (format: any, currency?: string, minimumFractionDigits?: any, maximumFractionDigits?: any, flags?: string) =>
+      (format: any, currency?: string, minDigits?: any, maxDigits?: any, flags?: string) =>
          getNumberFormatter(
             {
                style: "currency",
                currency: currency || Culture.defaultCurrency,
-               ...resolveMinMaxFractionDigits(minimumFractionDigits, maximumFractionDigits),
+               ...resolveDigits(minDigits, maxDigits, flags),
             },
             flags,
          ),
@@ -108,18 +130,18 @@ export function enableCultureSensitiveFormatting() {
 
    Fmt.registerFactory(
       ["percentage", "p", "%"],
-      (format: any, minimumFractionDigits?: any, maximumFractionDigits?: any, flags?: string) =>
+      (format: any, minDigits?: any, maxDigits?: any, flags?: string) =>
          getNumberFormatter(
-            { style: "percent", ...resolveMinMaxFractionDigits(minimumFractionDigits, maximumFractionDigits) },
+            { style: "percent", ...resolveDigits(minDigits, maxDigits, flags) },
             flags,
          ),
    );
 
    Fmt.registerFactory(
       ["percentSign", "ps"],
-      (format: any, minimumFractionDigits?: any, maximumFractionDigits?: any, flags?: string) => {
+      (format: any, minDigits?: any, maxDigits?: any, flags?: string) => {
          let formatter = getNumberFormatter(
-            { style: "percent", ...resolveMinMaxFractionDigits(minimumFractionDigits, maximumFractionDigits) },
+            { style: "percent", ...resolveDigits(minDigits, maxDigits, flags) },
             flags,
          );
          return (value: any) => formatter(value / 100);
