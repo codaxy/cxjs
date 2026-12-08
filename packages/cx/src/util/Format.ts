@@ -252,6 +252,26 @@ export class Format {
    }
 }
 
+// Flags of number formats may follow the last digit value used: `n;c` is short for `n;;;c`, and
+// `n;3;s` for `n;3;;s`. Values that are not numbers count as flags, and unknown flags are ignored,
+// as they are in the flags position.
+export function resolveNumberFormatArgs(...args: any[]): [any, any, any] {
+   let flagsAt = args.findIndex(isFlags);
+   if (flagsAt < 0 || flagsAt >= 2) return [args[0], args[1], args[2]];
+
+   let flags = "";
+   for (let i = flagsAt; i < args.length; i++) {
+      if (isFlags(args[i])) flags += args[i];
+      else if (args[i] != null && args[i] !== "")
+         throw new Error(`Number format flags must come after the digits: "${args.join(";")}".`);
+   }
+   return [flagsAt > 0 ? args[0] : "", "", flags];
+}
+
+function isFlags(value: any): boolean {
+   return value != null && value !== "" && isNaN(Number(value));
+}
+
 export function resolveMinMaxFractionDigits(
    minimumFractionDigits: number,
    maximumFractionDigits: number,
