@@ -142,3 +142,58 @@ describe("Format - zero flag", function () {
       assert.equal(Format.value(-5, "n;2;2;az|-"), "(5.00)");
    });
 });
+
+describe("Format - significant digits flag", function () {
+   beforeEach(function () {
+      enableCultureSensitiveFormatting();
+      Culture.setCulture("en-US");
+   });
+
+   afterEach(function () {
+      Culture.setCulture("en");
+   });
+
+   it("rounds to the maximum number of significant digits", function () {
+      assert.equal(Format.value(1234.5, "n;;3;s"), "1,230");
+      assert.equal(Format.value(0.012345, "n;;3;s"), "0.0123");
+      assert.equal(Format.value(1.1, "n;;3;s"), "1.1");
+   });
+
+   it("keeps trailing zeros up to the minimum number of significant digits", function () {
+      assert.equal(Format.value(1.1, "n;3;3;s"), "1.10");
+      assert.equal(Format.value(1.1, "n;3;;s"), "1.10");
+      assert.equal(Format.value(1.1, "n;2;4;s"), "1.1");
+      assert.equal(Format.value(1.23456, "n;2;4;s"), "1.235");
+   });
+
+   it("uses three significant digits by default", function () {
+      assert.equal(Format.value(1234.5, "n;;;s"), "1,230");
+   });
+
+   it("gives even precision with compact notation", function () {
+      let values = [1177515, 894298, 772095, 11340425];
+      assert.deepEqual(
+         values.map((v) => Format.value(v, "n;;3;cs")),
+         ["1.18M", "894K", "772K", "11.3M"],
+      );
+   });
+
+   it("works with percentages and currencies", function () {
+      assert.equal(Format.value(0.123456, "p;;3;s"), "12.3%");
+      assert.equal(Format.value(12.3456, "ps;;3;s"), "12.3%");
+      assert.equal(Format.value(1234.5, "currency;USD;;3;s"), "$1,230");
+      assert.equal(Format.value(1177515, "currency;USD;;3;cs"), "$1.18M");
+   });
+
+   it("combines with the other flags", function () {
+      assert.equal(Format.value(1234.5, "n;;3;+s"), "+1,230");
+      assert.equal(Format.value(-1234.5, "n;;3;as"), "(1,230)");
+      assert.equal(Format.value(-1234.5, "currency;USD;;3;as"), "($1,230)");
+      assert.equal(Format.value(0, "n;;3;sz|-"), "-");
+   });
+
+   it("treats only exact zero as zero", function () {
+      assert.equal(Format.value(0.0001234, "n;;3;sz|-"), "0.000123");
+      assert.equal(Format.value(-0.0001234, "n;;3;as"), "(0.000123)");
+   });
+});
