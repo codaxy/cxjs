@@ -1,6 +1,6 @@
 import type { View } from "../data/View";
 import { GlobalCacheIdentifier } from "../util/GlobalCacheIdentifier";
-import { ContainerBase } from "./Container";
+import type { ContainerBase } from "./Container";
 import { ChildState, StaticChildState } from "./ChildState";
 import { Instance, renderResultFix } from "./Instance";
 import type { RenderingContext } from "./RenderingContext";
@@ -64,7 +64,7 @@ export function staticState(widget: Widget): StaticChildState | null {
 function isStatic(widget: Widget): boolean {
    // sharesInstance initializes the widget, which sets up its items
    if (!sharesInstance(widget) || !widget.memoize || !widget.selector!.config.constant) return false;
-   return !(widget instanceof ContainerBase) || widget.items.every((item) => staticState(item) != null);
+   return !widget.isContainer || (widget as ContainerBase).items.every((item) => staticState(item) != null);
 }
 
 /**
@@ -145,7 +145,7 @@ export function exploreChildState(context: RenderingContext, instance: Instance,
    }
    if (!visible) return changed;
 
-   let items = widget instanceof ContainerBase ? widget.items : undefined;
+   let items = widget.isContainer ? (widget as ContainerBase).items : undefined;
    let itemStates = state.itemStates;
    let itemsChanged = false;
    if (items && items.length > 0) {

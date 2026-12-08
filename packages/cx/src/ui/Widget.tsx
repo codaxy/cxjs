@@ -112,6 +112,7 @@ export abstract class Widget<
   declare public memoize: boolean;
   declare public controller?: Controller;
   declare public isPureContainer?: boolean;
+  declare public isContainer?: boolean;
   declare public useParentLayout?: boolean;
 
   // runtime values
