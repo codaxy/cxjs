@@ -1,5 +1,10 @@
 import { Culture, getCurrentCultureCache } from "./Culture";
-import { Format as Fmt, resolveMinMaxFractionDigits, setGetFormatCacheCallback } from "../util/Format";
+import {
+   Format as Fmt,
+   resolveMinMaxFractionDigits,
+   resolveNumberFormatArgs,
+   setGetFormatCacheCallback,
+} from "../util/Format";
 import { setGetExpressionCacheCallback } from "../data/Expression";
 import { setGetStringTemplateCacheCallback, StringTemplate } from "../data/StringTemplate";
 import { dateQuarter, dayBefore, parseDateInvariant } from "../util";
@@ -109,44 +114,33 @@ export function enableCultureSensitiveFormatting() {
 
    cultureSensitiveFormatsRegistered = true;
 
-   Fmt.registerFactory(
-      ["number", "n"],
-      (format: any, minDigits?: any, maxDigits?: any, flags?: string) =>
-         getNumberFormatter(resolveDigits(minDigits, maxDigits, flags), flags),
-   );
+   Fmt.registerFactory(["number", "n"], (format: any, ...args: any[]) => {
+      let [minDigits, maxDigits, flags] = resolveNumberFormatArgs(...args);
+      return getNumberFormatter(resolveDigits(minDigits, maxDigits, flags), flags);
+   });
 
-   Fmt.registerFactory(
-      "currency",
-      (format: any, currency?: string, minDigits?: any, maxDigits?: any, flags?: string) =>
-         getNumberFormatter(
-            {
-               style: "currency",
-               currency: currency || Culture.defaultCurrency,
-               ...resolveDigits(minDigits, maxDigits, flags),
-            },
-            flags,
-         ),
-   );
+   Fmt.registerFactory("currency", (format: any, currency?: string, ...args: any[]) => {
+      let [minDigits, maxDigits, flags] = resolveNumberFormatArgs(...args);
+      return getNumberFormatter(
+         {
+            style: "currency",
+            currency: currency || Culture.defaultCurrency,
+            ...resolveDigits(minDigits, maxDigits, flags),
+         },
+         flags,
+      );
+   });
 
-   Fmt.registerFactory(
-      ["percentage", "p", "%"],
-      (format: any, minDigits?: any, maxDigits?: any, flags?: string) =>
-         getNumberFormatter(
-            { style: "percent", ...resolveDigits(minDigits, maxDigits, flags) },
-            flags,
-         ),
-   );
+   Fmt.registerFactory(["percentage", "p", "%"], (format: any, ...args: any[]) => {
+      let [minDigits, maxDigits, flags] = resolveNumberFormatArgs(...args);
+      return getNumberFormatter({ style: "percent", ...resolveDigits(minDigits, maxDigits, flags) }, flags);
+   });
 
-   Fmt.registerFactory(
-      ["percentSign", "ps"],
-      (format: any, minDigits?: any, maxDigits?: any, flags?: string) => {
-         let formatter = getNumberFormatter(
-            { style: "percent", ...resolveDigits(minDigits, maxDigits, flags) },
-            flags,
-         );
-         return (value: any) => formatter(value / 100);
-      },
-   );
+   Fmt.registerFactory(["percentSign", "ps"], (format: any, ...args: any[]) => {
+      let [minDigits, maxDigits, flags] = resolveNumberFormatArgs(...args);
+      let formatter = getNumberFormatter({ style: "percent", ...resolveDigits(minDigits, maxDigits, flags) }, flags);
+      return (value: any) => formatter(value / 100);
+   });
 
    Fmt.registerFactory(["date", "d"], (fmt: any, format = "yyyyMMdd") => {
       let culture = Culture.getDateTimeCulture();

@@ -197,3 +197,62 @@ describe("Format - significant digits flag", function () {
       assert.equal(Format.value(-0.0001234, "n;;3;as"), "(0.000123)");
    });
 });
+
+describe("Format - flags after the last digit argument", function () {
+   beforeEach(function () {
+      enableCultureSensitiveFormatting();
+      Culture.setCulture("en-US");
+   });
+
+   afterEach(function () {
+      Culture.setCulture("en");
+   });
+
+   it("reads flags in place of the min digits", function () {
+      for (let [short, full] of [
+         ["n;c", "n;;;c"],
+         ["n;cs", "n;;;cs"],
+         ["p;a", "p;;;a"],
+         ["ps;+", "ps;;;+"],
+         ["currency;USD;a", "currency;USD;;;a"],
+      ])
+         for (let value of [-1234.5, -0.0523, 1177515])
+            assert.equal(Format.value(value, short), Format.value(value, full), `${value} with ${short}`);
+      assert.equal(Format.value(1177515, "n;cs"), "1.18M");
+   });
+
+   it("reads flags in place of the max digits", function () {
+      assert.equal(Format.value(1.1, "n;3;s"), "1.10");
+      assert.equal(Format.value(-1234.5, "n;2;a"), "(1,234.50)");
+      assert.equal(Format.value(-5.2, "ps;1;a"), "(5.2%)");
+   });
+
+   it("reads flags after the currency code", function () {
+      assert.equal(Format.value(-1234.5, "currency;USD;2;a"), "($1,234.50)");
+      assert.equal(Format.value(1177515, "currency;USD;3;cs"), "$1.18M");
+      assert.equal(Format.value(105000, "currency;;c"), "$105K");
+      assert.equal(Format.value(105000, "currency;EUR;c"), "€105K");
+   });
+
+   it("keeps flags at the fixed position", function () {
+      assert.equal(Format.value(-1234.5, "n;2;2;a"), "(1,234.50)");
+      assert.equal(Format.value(1.1, "n;;3;s"), "1.1");
+   });
+
+   it("rejects digits after the flags", function () {
+      for (let format of ["n;c;2", "n;s;3", "n;2;c;4", "n;;c;4", "currency;USD;a;2"])
+         assert.throws(() => Format.value(-1234.5, format), /must come after the digits/, format);
+   });
+
+   it("ignores unknown flags", function () {
+      assert.equal(Format.value(-1234.5, "n;2;cx"), Format.value(-1234.5, "n;2;;c"));
+      assert.equal(Format.value(-1234.5, "n;2;cx"), "-1.23K");
+      assert.equal(Format.value(-1234.5, "n;x"), Format.value(-1234.5, "n;;;x"));
+      assert.equal(Format.value(-1234.5, "n;2;2;cx"), "-1.23K");
+   });
+
+   it("keeps the null text and chained formats", function () {
+      assert.equal(Format.value(0, "n;2;z|-"), "-");
+      assert.equal(Format.value(5, "n;0;z:wrap;[;]|-"), "[5]");
+   });
+});

@@ -59,39 +59,39 @@ n;2:suffix; USD
 
 ## Number Formats
 
-Number formats support min and max decimal places, plus optional flags: `n;minDecimals;maxDecimals;flags`. If only one decimal value is provided, it's used for both min and max.
+Number formats support min and max decimal places, plus optional flags: `n;minDecimals;maxDecimals;flags`. If only one decimal value is provided, it's used for both min and max, and the flags can follow it directly, e.g. `n;2;a`.
 
-| Format       | Description                 | Example Input | Example Output |
-| ------------ | --------------------------- | ------------- | -------------- |
-| `n`          | Number                      | `1234.5`      | `1,234.5`      |
-| `n;0`        | No decimals                 | `1234.5`      | `1,235`        |
-| `n;2`        | Exactly 2 decimals          | `1234.5`      | `1,234.50`     |
-| `n;0;2`      | 0-2 decimals                | `1234.5`      | `1,234.5`      |
-| `n;0;0;+`    | Plus sign for positive      | `1234`        | `+1,234`       |
-| `n;0;0;a`    | Accounting format           | `-1234`       | `(1,234)`      |
-| `n;0;0;c`    | Compact notation            | `105000`      | `105K`         |
-| `n;2;2;z\|-` | Zero as null text           | `0`           | `-`            |
-| `n;;3;s`     | Max 3 significant digits    | `1234.5`      | `1,230`        |
-| `n;;3;cs`    | Compact, 3 significant      | `894298`      | `894K`         |
-| `p`          | Percentage (×100)           | `0.25`        | `25%`          |
-| `p;0;2`      | Percentage, 0-2 decimals    | `0.256`       | `25.6%`        |
-| `p;1;1;a`    | Percentage, accounting      | `-0.052`      | `(5.2%)`       |
-| `ps;0;2`     | Percent sign only (no ×100) | `25.6`        | `25.6%`        |
+| Format     | Description                 | Example Input | Example Output |
+| ---------- | --------------------------- | ------------- | -------------- |
+| `n`        | Number                      | `1234.5`      | `1,234.5`      |
+| `n;0`      | No decimals                 | `1234.5`      | `1,235`        |
+| `n;2`      | Exactly 2 decimals          | `1234.5`      | `1,234.50`     |
+| `n;0;2`    | 0-2 decimals                | `1234.5`      | `1,234.5`      |
+| `n;0;+`    | Plus sign for positive      | `1234`        | `+1,234`       |
+| `n;0;a`    | Accounting format           | `-1234`       | `(1,234)`      |
+| `n;0;c`    | Compact notation            | `105000`      | `105K`         |
+| `n;2;z\|-` | Zero as null text           | `0`           | `-`            |
+| `n;3;s`    | 3 significant digits        | `1234.5`      | `1,230`        |
+| `n;3;cs`   | Compact, 3 significant      | `894298`      | `894K`         |
+| `p`        | Percentage (×100)           | `0.25`        | `25%`          |
+| `p;0;2`    | Percentage, 0-2 decimals    | `0.256`       | `25.6%`        |
+| `p;1;a`    | Percentage, accounting      | `-0.052`      | `(5.2%)`       |
+| `ps;0;2`   | Percent sign only (no ×100) | `25.6`        | `25.6%`        |
 
 ## Currency Format
 
-The `currency` format supports an optional currency code, decimal places, and flags: `currency;code;minDecimals;maxDecimals;flags`. The currency code can be omitted to use the default currency.
+The `currency` format supports an optional currency code, decimal places, and flags: `currency;code;minDecimals;maxDecimals;flags`. The currency code can be omitted to use the default currency, and the flags can follow the last decimal value, e.g. `currency;USD;2;a`.
 
-| Format               | Description                  | Example Input | Example Output |
-| -------------------- | ---------------------------- | ------------- | -------------- |
-| `currency`           | Default currency             | `1234.5`      | `$1,234.50`    |
-| `currency;USD`       | US Dollars                   | `1234.5`      | `$1,234.50`    |
-| `currency;EUR`       | Euros                        | `1234.5`      | `€1,234.50`    |
-| `currency;USD;0`     | USD, no decimals             | `1234.5`      | `$1,235`       |
-| `currency;;2`        | Default currency, 2 decimals | `1234.5`      | `$1,234.50`    |
-| `currency;USD;2;2;+` | Plus sign for positive       | `1234.5`      | `+$1,234.50`   |
-| `currency;USD;2;2;a` | Accounting format            | `-1234.5`     | `($1,234.50)`  |
-| `currency;;0;0;c`    | Compact notation             | `105000`      | `$105K`        |
+| Format             | Description                  | Example Input | Example Output |
+| ------------------ | ---------------------------- | ------------- | -------------- |
+| `currency`         | Default currency             | `1234.5`      | `$1,234.50`    |
+| `currency;USD`     | US Dollars                   | `1234.5`      | `$1,234.50`    |
+| `currency;EUR`     | Euros                        | `1234.5`      | `€1,234.50`    |
+| `currency;USD;0`   | USD, no decimals             | `1234.5`      | `$1,235`       |
+| `currency;;2`      | Default currency, 2 decimals | `1234.5`      | `$1,234.50`    |
+| `currency;USD;2;+` | Plus sign for positive       | `1234.5`      | `+$1,234.50`   |
+| `currency;USD;2;a` | Accounting format            | `-1234.5`     | `($1,234.50)`  |
+| `currency;;0;c`    | Compact notation             | `105000`      | `$105K`        |
 
 ## Format Flags
 
@@ -107,9 +107,11 @@ These flags can be added to number, percentage and currency formats:
 
 Flags can be combined, e.g., `+ac`. The default currency is determined by culture settings.
 
-With the `s` flag, the min and max values count significant digits instead of decimal places, which keeps the precision even across values of different sizes, especially with compact notation: `n;;3;cs` shows `1.18M`, `894K` and `11.3M`. Trailing zeros are kept up to the min value, e.g., `1.1` shows as `1.10` with `n;3;3;s` and as `1.1` with `n;;3;s`. Without digits, `n;;;s` uses at most 3 significant digits.
+Flags can also follow the last digit value used, leaving out the empty values in between: `n;c` is short for `n;;;c`, `n;3;s` for `n;3;;s`, and `currency;EUR;a` for `currency;EUR;;;a`. Flags always come after the digits, and unknown flags are ignored.
 
-With the `a` and `z` flags, a value that rounds to zero at the displayed precision counts as zero. For example, `-0.001` with the `n;2;2;a` format shows as `0.00`, and `0.1 + 0.2 - 0.3` with `n;2;2;z|-` shows as `-`. With compact notation and significant digits, only exact zero counts as zero.
+With the `s` flag, the min and max values count significant digits instead of decimal places, which keeps the precision even across values of different sizes, especially with compact notation: `n;3;cs` shows `1.18M`, `894K` and `11.3M`. Trailing zeros are kept up to the min value, e.g., `1.1` shows as `1.10` with `n;3;s` and as `1.1` with `n;;3;s`. Without digits, `n;s` uses at most 3 significant digits.
+
+With the `a` and `z` flags, a value that rounds to zero at the displayed precision counts as zero. For example, `-0.001` with the `n;2;a` format shows as `0.00`, and `0.1 + 0.2 - 0.3` with `n;2;z|-` shows as `-`. With compact notation and significant digits, only exact zero counts as zero.
 
 For currencies, the `a` flag follows the culture's accounting pattern, and some cultures, such as `de-DE`, keep the minus sign. Numbers and percentages always use parentheses.
 
