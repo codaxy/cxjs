@@ -43,6 +43,36 @@ A section without its own `header` (or `title`) and `footer` now shows such cont
 
 To keep the content in the outer placeholder, move it out of the section.
 
+### Widgets without instances of their own
+
+To render large grids and lists faster and with less memory, some widgets are no longer backed by an `Instance` of
+their own. They are rendered through one instance shared by their parent and keep only a plain state between renders:
+
+- text, including all literal text in JSX
+- grid cells without child widgets
+- plain HTML elements without event handlers, `tooltip`, `onRef` or `autoFocus`, whose children are shared too
+
+Widgets with a `controller` or lifecycle hooks such as `onInit` or `onExplore` keep their own instances. Content that is
+also static, i.e. whose data is constant, such as labels and captions, is rendered once and shared by all its parents,
+e.g. all rows of a list.
+
+This changes the following for code that relies on instances:
+
+- `Widget.update()` throws on static widgets, because they are rendered once for all their parents. Bind the values
+  that change to the store instead.
+- Code that walks `instance.children` gets plain states for these widgets, with only `widget`, `key`, `visible`,
+  `data`, `rawData` and `vdom`, instead of `Instance` objects. `Instance.children` is now typed `InstanceBase[]`.
+- `InstanceCache.children` is now a `Map`, and `InstanceCache.marked` is removed.
+
+To restore the previous behavior, set `Widget.shareInstances` to `false` before the first render. Every widget then gets
+an instance of its own again, and `Widget.update()` works on all widgets.
+
+```tsx
+import { Widget } from "cx/ui";
+
+Widget.shareInstances = false;
+```
+
 ## 26.10.0
 
 ### Accessor-chain bindings write declared defaults to the store
