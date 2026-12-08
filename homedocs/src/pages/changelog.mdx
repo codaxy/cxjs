@@ -4,6 +4,46 @@ title: Changelog
 description: Version history and release notes
 ---
 
+## cx\@26.12.0
+
+**Features**
+
+- New `s` format flag formats numbers to significant digits: with it, the digit values of `n`, `p`, `ps` and `currency` formats count significant digits instead of decimal places, which keeps the precision even across values of different sizes, e.g. `n;3;cs` shows `1.18M`, `894K` and `11.3M`. Without digits, `n;s` uses at most 3 significant digits ([#1383](https://github.com/codaxy/cxjs/pull/1383))
+- Flags of number formats may follow the last digit value used, leaving out the empty values in between: `n;c` is short for `n;;;c`, `n;2;a` for `n;2;;a` and `currency;EUR;a` for `currency;EUR;;;a`. Unknown flags are ignored, as in the flags position. A number after the flags, as in `n;c;2`, is an error ([#1384](https://github.com/codaxy/cxjs/pull/1384))
+- Overlays such as `Window` and `Dropdown` now call `onBeforeDismiss` before they are dismissed, e.g. with Escape, the close button or the function returned by `open`, and stay open if it returns `false`. The option was declared in the types but never called. It may also return a promise, e.g. from `MsgBox.yesNo`, to ask before closing; while the promise is pending, further attempts to dismiss the overlay are ignored. Setting `visible` to `false` closes the overlay without calling it ([#1371](https://github.com/codaxy/cxjs/pull/1371)), ([#1372](https://github.com/codaxy/cxjs/pull/1372))
+- `DateField` and `DateTimeField` accept `refDate`: if no date is selected, the calendar opens on the month of this date instead of the current month ([#1373](https://github.com/codaxy/cxjs/pull/1373))
+- Grid columns accept `nullsFirst`, which sorts null values before other values in both directions, and `nullSortValue`, which sorts null values as the given value. Sorters accept the same options as `nullsFirst` and `nullValue`. By default, null values are still sorted last ([#1360](https://github.com/codaxy/cxjs/pull/1360))
+- A `Section` without its own header or title now shows content with `putInto="header"` from anywhere inside it, e.g. from inside a `Rescope`, and the same for the footer, as `Window` does. The header and footer are rendered only when they have content. See [Breaking Changes](/docs/intro/breaking-changes) ([#1369](https://github.com/codaxy/cxjs/pull/1369))
+
+**Performance**
+
+- Grids render only the rows that changed: changing one record in a grid with 5,000 rows takes about a third of the time it took before ([#1355](https://github.com/codaxy/cxjs/pull/1355))
+- Text, grid cells without child widgets and HTML elements without event handlers are rendered without instances of their own, and static content such as labels and captions is rendered once for all its parents, e.g. all rows of a list. Together with faster instance caches, large grids and lists mount faster, update faster and use less memory ([#1355](https://github.com/codaxy/cxjs/pull/1355))
+- Grids, lists and repeaters with a `keyField` no longer keep the store of every record they have ever shown, so memory no longer grows in views whose records keep changing, such as live data, polling or scrolling through infinite grids ([#1356](https://github.com/codaxy/cxjs/pull/1356))
+
+**Changes**
+
+- Because of the rendering changes above, `Widget.update()` now throws on static widgets, which are rendered once for all their parents; bind the values that change to the store instead. Code that walks `instance.children` gets plain states (`widget`, `key`, `visible`, `data`, `rawData`, `vdom`) for text, plain grid cells and elements without handlers, and `InstanceCache.children` is now a `Map`. Setting `Widget.shareInstances = false` before the first render gives every widget an instance of its own again ([#1355](https://github.com/codaxy/cxjs/pull/1355))
+- `Link` and `LinkButton` with a local `href` (`~/…`) now leave the click to the browser when `target` is set to anything other than `_self`, so `target="_blank"` opens a new tab instead of changing the route in the current one. `_parent` and `_top` outside an iframe now load the page at that URL ([#1341](https://github.com/codaxy/cxjs/pull/1341))
+- `getComparer`, `sorter` and `indexSorter` from `cx/data` now take `ComparerSorter`, which declares only the options they apply. `ExtendedSorter` from `cx/data` is a deprecated alias of it; `ExtendedSorter` from `cx/ui` keeps `sortOptions`. Sorting behaves as before ([#1366](https://github.com/codaxy/cxjs/pull/1366))
+
+**Fixes**
+
+- Pressing Escape in a `Grid` cell editor now cancels the edit, as documented, instead of saving the value and calling `onCellEdited` ([#1361](https://github.com/codaxy/cxjs/pull/1361))
+- Dragging a selected `Grid` row now drags all selected rows; previously `onDrop` received only the dragged row ([#1358](https://github.com/codaxy/cxjs/pull/1358))
+- Clearing the sort, with the third click of `clearableSort` or by clearing the bound `sortField` or `sorters`, now returns the records of `Grid`, `List` and `Repeater` to their original order ([#1359](https://github.com/codaxy/cxjs/pull/1359))
+- With `sortGroups`, groups sorted by a column now use the column's `sortOptions`, as records do ([#1366](https://github.com/codaxy/cxjs/pull/1366))
+- `measureRowHeights` now works in buffered grids without sorting, filtering or grouping; with rows of different heights, scrolling to a position showed the wrong rows ([#1365](https://github.com/codaxy/cxjs/pull/1365))
+- A buffered, grouped grid with `lockColumnWidths` and no header of its own no longer fails with "Cannot read properties of null (reading 'children')" when its records are replaced after being empty ([#1368](https://github.com/codaxy/cxjs/pull/1368))
+- The `onFetchRecords` types now declare `filterParams` and the `state` passed between calls ([#1364](https://github.com/codaxy/cxjs/pull/1364))
+- `TreeAdapter` with `foldersFirst` now sorts nodes without `$leaf`, which `TreeNode` shows as folders, before the leaves ([#1360](https://github.com/codaxy/cxjs/pull/1360))
+- The arrow key towards an open submenu and Enter now move the focus into it, so submenus of `MenuItem` can be reached with the keyboard ([#1367](https://github.com/codaxy/cxjs/pull/1367))
+- Text with `{…}` placeholders in a container with `plainText={false}` now renders the filled-in template instead of nothing ([#1363](https://github.com/codaxy/cxjs/pull/1363))
+- Functions passed to `on*` props of React components used in CxJS content, such as `onClick`, are now passed to the component as handlers. Previously they were evaluated as data selectors and the component received `undefined` ([#1362](https://github.com/codaxy/cxjs/pull/1362))
+- The header or footer of a `Section` now hides when the content put into it is hidden, instead of staying until the section is rendered again ([#1370](https://github.com/codaxy/cxjs/pull/1370))
+
+---
+
 ## cx\@26.11.0
 
 **Features**
