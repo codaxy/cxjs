@@ -311,6 +311,20 @@ export class HtmlElement<
     );
   }
 
+  /**
+   * Returns the HTML attributes to render: `attrs`, including attributes set directly on the element such as `role`
+   * or `aria-label`, and `data` as `data-*` attributes. Widgets that render their own markup spread these on their
+   * root element.
+   */
+  getHtmlAttributes(data: WidgetData): Record<string, unknown> | undefined {
+    const attrs = data.attrs as Record<string, unknown> | undefined;
+    const dataAttributes = data.data as Record<string, unknown> | undefined;
+    if (!dataAttributes) return attrs;
+    const result: Record<string, unknown> = { ...attrs };
+    for (const name in dataAttributes) result[`data-${name}`] = dataAttributes[name];
+    return result;
+  }
+
   attachProps(
     context: RenderingContext,
     instance: InstanceType,
@@ -342,7 +356,7 @@ export class HtmlElement<
       {
         key: key,
       },
-      data.attrs,
+      this.getHtmlAttributes(data),
       events
     );
 
