@@ -44,6 +44,19 @@ describe("HtmlElement", () => {
     assert.equal(screen.html(), '<a href="#" title="title">Link</a>');
   });
 
+  it("renders data attributes", async () => {
+    let store = new Store({ data: { id: 7 } });
+
+    const screen = await render(
+      <cx>
+        <div data-testid="box" data-id={bind("id")} data={{ kind: "card" }} />
+      </cx>,
+      { store },
+    );
+
+    assert.equal(screen.html(), '<div data-kind="card" data-testid="box" data-id="7"></div>');
+  });
+
   it("supports SVG elements with camelCase attributes", async () => {
     let store = new Store();
 
