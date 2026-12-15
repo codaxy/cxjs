@@ -12,6 +12,12 @@ import { BooleanProp, StringProp } from "../../ui/Prop";
 
 //TODO: Implement UploadStatus which will enable canceling
 
+// children is either the `text` string or the rendered child array
+function hasContent(children: React.ReactNode): boolean {
+  if (Array.isArray(children)) return isNonEmptyArray(children);
+  return children != null && children !== "" && typeof children !== "boolean";
+}
+
 export interface UploadButtonConfig extends FieldConfig {
   /** Set to `true` to allow multiple file selection. Default is `false`. */
   multiple?: boolean;
@@ -216,7 +222,7 @@ class UploadButtonComponent extends VDOM.Component<
       className = CSS.expand(
         className,
         CSS.state("icon"),
-        !isNonEmptyArray(children) && CSS.state("empty")
+        !hasContent(children) && CSS.state("empty")
       );
     }
 
