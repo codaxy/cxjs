@@ -1,13 +1,12 @@
 /** @jsxImportSource react */
 
-import { Widget, VDOM } from "../../ui/Widget";
+import { Widget, VDOM, getContent } from "../../ui/Widget";
 import { Icon } from "../Icon";
 import { Field, FieldConfig, FieldInstance } from "./Field";
 import { Url } from "../../ui/app/Url";
 import { Localization } from "../../ui/Localization";
 import type { RenderingContext } from "../../ui/RenderingContext";
 import type { Instance } from "../../ui/Instance";
-import { isNonEmptyArray } from "../../util/isNonEmptyArray";
 import { BooleanProp, StringProp } from "../../ui/Prop";
 
 //TODO: Implement UploadStatus which will enable canceling
@@ -204,6 +203,7 @@ class UploadButtonComponent extends VDOM.Component<
     let { instance, children } = this.props;
     let { widget, data } = instance;
     let { CSS, baseClass } = widget;
+    let content = getContent(children);
 
     let icon;
 
@@ -216,7 +216,7 @@ class UploadButtonComponent extends VDOM.Component<
       className = CSS.expand(
         className,
         CSS.state("icon"),
-        !isNonEmptyArray(children) && CSS.state("empty")
+        content == null && CSS.state("empty")
       );
     }
 
@@ -236,7 +236,7 @@ class UploadButtonComponent extends VDOM.Component<
           style={{ width: `${this.state.progress}%` }}
         />
         {icon}
-        {children}
+        {content}
         {!data.disabled && (
           <input
             key={this.state.uploadKey}
