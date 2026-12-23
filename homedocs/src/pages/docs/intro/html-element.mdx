@@ -35,6 +35,26 @@ HTML elements can be freely mixed with CxJS widgets like `TextField`, allowing y
 - Use `text` prop with `tpl()` for data-bound text content
 - Mix freely with CxJS widgets
 
+## Data Attributes
+
+By default, `data-*` attributes are not rendered. Their values are available to event handlers through `instance.data.data`:
+
+```tsx
+<div data-id={m.$record.id} onClick={(e, instance) => open(instance.data.data.id)} />
+```
+
+Set `renderDataAttributes` to render them as well, e.g. to find elements in tests:
+
+```tsx
+<div data-testid="customer" renderDataAttributes />
+```
+
+To render them in the whole application, change the default on the prototype at startup:
+
+```tsx
+HtmlElement.prototype.renderDataAttributes = true;
+```
+
 ## Configuration
 
 | Property | Type | Description |
@@ -45,3 +65,4 @@ HTML elements can be freely mixed with CxJS widgets like `TextField`, allowing y
 | `tooltip` | `string \| object` | Tooltip configuration. |
 | `autoFocus` | `boolean` | Set to `true` to automatically focus the element when mounted. |
 | `baseClass` | `string` | Base CSS class to be applied to the element. |
+| `renderDataAttributes` | `boolean` | Set to `true` to render `data-*` attributes. Default is `false`. |

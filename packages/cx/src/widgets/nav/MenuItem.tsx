@@ -108,6 +108,38 @@ export class MenuItem extends HtmlElement<MenuItemConfig, MenuItemInstance> {
       });
    }
 
+   isValidHtmlAttribute(attrName: string): string | false {
+      switch (attrName) {
+         case "hoverFocusTimeout":
+         case "clickToOpen":
+         case "hoverToOpen":
+         case "horizontal":
+         case "arrow":
+         case "dropdownOptions":
+         case "showCursor":
+         case "pad":
+         case "placement":
+         case "placementOrder":
+         case "autoClose":
+         case "icons":
+         case "icon":
+         case "keyboardShortcut":
+         case "openOnFocus":
+         case "disabled":
+         case "checked":
+         case "confirm":
+         case "checkedIcon":
+         case "uncheckedIcon":
+         case "padding":
+         case "hideCursor":
+         case "dropdown":
+            return false;
+
+         default:
+            return super.isValidHtmlAttribute(attrName);
+      }
+   }
+
    explore(context: RenderingContext, instance: MenuItemInstance) {
       instance.horizontal = this.horizontal;
       let { lastMenu } = context;
@@ -291,6 +323,7 @@ class MenuItemComponent extends VDOM.Component<MenuItemComponentProps, MenuItemC
 
       return (
          <div
+            {...data.attrs}
             className={classNames}
             style={data.style}
             tabIndex={!data.disabled && (widget.dropdown || widget.onClick || widget.checked) ? 0 : undefined}

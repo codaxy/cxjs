@@ -1,10 +1,13 @@
 import "../../index.scss";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { Menu } from "./Menu";
 import { Submenu } from "./Submenu";
 import { MenuItem } from "./MenuItem";
-import { render, RenderResult } from "../../util/test/render";
+import { MenuSpacer } from "./MenuSpacer";
+import { createModel } from "../../data/createAccessorModelProxy";
+import { Store } from "../../data/Store";
+import { render, RenderResult, settle } from "../../util/test/render";
 
 describe("Menu keyboard navigation", () => {
    async function setup() {
@@ -79,5 +82,85 @@ describe("Menu keyboard navigation", () => {
 
       await userEvent.keyboard("{ArrowUp}");
       await expect.poll(() => document.activeElement).toBe(menuItem(screen, "File"));
+   });
+});
+
+describe("Menu attributes", () => {
+   function listItemRoles(screen: RenderResult) {
+      return Array.from(screen.container.querySelectorAll("li"), (el) => el.getAttribute("role"));
+   }
+
+   it("renders role, aria-* and other HTML attributes", async () => {
+      const m = createModel<{ label: string }>();
+      const store = new Store({ data: { label: "Main" } });
+      const screen = await render(
+         <cx>
+            <Menu horizontal role="menubar" aria-label={m.label} id="main" class="custom">
+               <MenuItem role="menuitem">File</MenuItem>
+               <MenuSpacer />
+               <MenuItem role="menuitem">Help</MenuItem>
+            </Menu>
+         </cx>,
+         { store },
+      );
+
+      const el = screen.getByRole("menubar", { name: "Main" }).element();
+      assert.equal(el.tagName, "UL");
+      assert.equal(el.id, "main");
+      assert.ok(el.classList.contains("cxb-menu"));
+      assert.ok(el.classList.contains("custom"));
+
+      await settle(() => store.set(m.label, "Application"));
+      assert.equal(el.getAttribute("aria-label"), "Application");
+   });
+
+   it.each(["menu", "menubar"])("hides list items from the accessibility tree if the role is %s", async (role) => {
+      const screen = await render(
+         <cx>
+            <Menu horizontal role={role}>
+               <MenuItem role="menuitem">File</MenuItem>
+               <MenuSpacer />
+               <MenuItem role="menuitem">Help</MenuItem>
+            </Menu>
+         </cx>,
+      );
+      assert.deepEqual(listItemRoles(screen), ["none", "none", "none"]);
+   });
+
+   it("does not set any roles by default", async () => {
+      const screen = await render(
+         <cx>
+            <Menu>
+               <MenuItem>File</MenuItem>
+            </Menu>
+         </cx>,
+      );
+      assert.equal(screen.container.querySelectorAll("[role]").length, 0);
+   });
+
+   it("keeps the list item semantics for other roles", async () => {
+      const screen = await render(
+         <cx>
+            <Menu role="list">
+               <MenuItem>File</MenuItem>
+            </Menu>
+         </cx>,
+      );
+      assert.deepEqual(listItemRoles(screen), [null]);
+   });
+
+   it("does not render its own configuration as attributes", async () => {
+      const screen = await render(
+         <cx>
+            <Menu horizontal itemPadding="large" icons overflow overflowIcon="drop-down" autoFocus>
+               <MenuItem>File</MenuItem>
+            </Menu>
+         </cx>,
+      );
+      const el = screen.container.querySelector(".cxb-menu")!;
+      assert.deepEqual(
+         Array.from(el.attributes, (a) => a.name),
+         ["class"],
+      );
    });
 });
