@@ -100,6 +100,23 @@ export class Menu extends HtmlElement<MenuConfig, MenuInstance> {
       }
    }
 
+   isValidHtmlAttribute(attrName: string): string | false {
+      switch (attrName) {
+         case "horizontal":
+         case "itemPadding":
+         case "defaultVerticalItemPadding":
+         case "defaultHorizontalItemPadding":
+         case "overflow":
+         case "overflowIcon":
+         case "showOnlyOverflowItems":
+         case "icons":
+            return false;
+
+         default:
+            return super.isValidHtmlAttribute(attrName);
+      }
+   }
+
    prepareData(context: RenderingContext, instance: MenuInstance) {
       let { data } = instance;
       data.stateMods = {
@@ -159,6 +176,12 @@ export class MenuInstance extends HtmlElementInstance<Menu> {
    declare nonOverflownItemCount?: number;
 }
 
+// ARIA menus must contain menu items directly, so the list items between them are hidden from the accessibility tree
+function getItemRole(instance: MenuInstance): string | undefined {
+   let role = instance.data.attrs?.role;
+   return role == "menu" || role == "menubar" ? "none" : undefined;
+}
+
 interface MenuComponentProps {
    instance: MenuInstance;
    children: any[];
@@ -208,8 +231,11 @@ class MenuComponent extends VDOM.Component<MenuComponentProps, MenuComponentStat
          }
       }
 
+      let itemRole = getItemRole(instance);
+
       return (
          <ul
+            {...data.attrs}
             ref={this.ref}
             className={CSS.expand(
                data.classNames,
@@ -225,7 +251,11 @@ class MenuComponent extends VDOM.Component<MenuComponentProps, MenuComponentStat
                let key = content && typeof content == "object" && content.key ? content.key : index;
 
                if (content && content.spacer) {
-                  return widget.horizontal && <li className={CSS.element(baseClass, "spacer")} key={key} />;
+                  return (
+                     widget.horizontal && (
+                        <li className={CSS.element(baseClass, "spacer")} key={key} role={itemRole} />
+                     )
+                  );
                }
 
                return (
@@ -436,6 +466,7 @@ class MenuItemComponent extends VDOM.Component<MenuItemComponentProps, MenuItemC
                   key: itemKey,
                };
             }}
+            role={getItemRole(instance)}
             className={CSS.element(baseClass, "item", mods)}
             onFocus={this.onFocus.bind(this)}
             onMouseDown={this.onMouseDown.bind(this)}

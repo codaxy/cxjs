@@ -22,6 +22,7 @@ import type { CxChild, RenderingContext } from "../ui/RenderingContext";
 import { VDOM, Widget } from "../ui/Widget";
 import { debug } from "../util/Debug";
 import { isArray } from "../util/isArray";
+import { isDataRecord } from "../util/isDataRecord";
 import { isDefined } from "../util/isDefined";
 import { isString } from "../util/isString";
 import { isUndefined } from "../util/isUndefined";
@@ -87,6 +88,9 @@ type TransformHtmlElementProps<T> = {
 export interface HtmlElementConfigBase extends StyledContainerConfig {
   id?: StringProp | NumberProp;
 
+  /** ARIA role of the element. */
+  role?: StringProp;
+
   /** HTML tag name */
   tag?: string;
 
@@ -105,8 +109,14 @@ export interface HtmlElementConfigBase extends StyledContainerConfig {
   /** Additional attributes to be applied. */
   attrs?: StructuredProp;
 
-  /** Additional data attributes. */
+  /** Additional data available to event handlers. Not rendered. */
   data?: StructuredProp;
+
+  /**
+   * Set to `true` to render `data-*` attributes. Otherwise, they are only available to event handlers through `data`.
+   * Default is `false`. Set `HtmlElement.prototype.renderDataAttributes` to change the default for the whole app.
+   */
+  renderDataAttributes?: boolean;
 
   //** Set to true to automatically focus the element when mounted. */
   autoFocus?: BooleanProp;
@@ -142,6 +152,7 @@ export class HtmlElement<
   declare public innerHtml?: string;
   declare public attrs?: Record<string, unknown>;
   declare public data?: Record<string, unknown>;
+  declare public renderDataAttributes?: boolean;
   declare public events?: Record<
     string,
     (e: Event, instance: Instance) => unknown
@@ -182,6 +193,10 @@ export class HtmlElement<
     this.urlAttributes = [];
 
     if (this.jsxAttributes) {
+      // attributes are added to these objects, which may be shared with other elements
+      if (isDataRecord(this.attrs)) this.attrs = { ...this.attrs };
+      if (isDataRecord(this.data)) this.data = { ...this.data };
+
       this.jsxAttributes.forEach((attr) => {
         if (urlAttributes[`${this.tag}.${attr}`])
           this.urlAttributes!.push(attr);
@@ -189,6 +204,10 @@ export class HtmlElement<
         if ((name = isDataAttribute(attr))) {
           if (!this.data) this.data = {};
           this.data[name] = this[attr];
+          if (this.renderDataAttributes) {
+            if (!this.attrs) this.attrs = {};
+            this.attrs[attr] = this[attr];
+          }
         } else if (
           (name = this.isValidHtmlAttribute(attr)) &&
           !data.hasOwnProperty(name)
@@ -256,15 +275,12 @@ export class HtmlElement<
       case "store":
       case "autoFocus":
       case "vdomKey":
+      case "renderDataAttributes":
         return false;
 
       case "type":
         // allow type like in <input type="text" /> only if it's set as an attribute
         if (this.jsxAttributes?.includes("type") !== true) return false;
-        break;
-
-      default:
-        if (isDataAttribute(attrName)) return false;
         break;
     }
 
@@ -311,20 +327,6 @@ export class HtmlElement<
     );
   }
 
-  /**
-   * Returns the HTML attributes to render: `attrs`, including attributes set directly on the element such as `role`
-   * or `aria-label`, and `data` as `data-*` attributes. Widgets that render their own markup spread these on their
-   * root element.
-   */
-  getHtmlAttributes(data: WidgetData): Record<string, unknown> | undefined {
-    const attrs = data.attrs as Record<string, unknown> | undefined;
-    const dataAttributes = data.data as Record<string, unknown> | undefined;
-    if (!dataAttributes) return attrs;
-    const result: Record<string, unknown> = { ...attrs };
-    for (const name in dataAttributes) result[`data-${name}`] = dataAttributes[name];
-    return result;
-  }
-
   attachProps(
     context: RenderingContext,
     instance: InstanceType,
@@ -356,7 +358,7 @@ export class HtmlElement<
       {
         key: key,
       },
-      this.getHtmlAttributes(data),
+      data.attrs,
       events
     );
 
@@ -400,6 +402,7 @@ export class HtmlElement<
 }
 
 HtmlElement.prototype.tag = "div";
+HtmlElement.prototype.renderDataAttributes = false;
 
 interface ContainerComponentProps {
   tag: string | React.ComponentType;

@@ -61,12 +61,6 @@ export interface MenuItemConfig extends HtmlElementConfigBase {
    padding?: string;
    hideCursor?: boolean;
    dropdown?: any;
-
-   /**
-    * ARIA role of the element. Other HTML attributes, such as `aria-*` and `data-*`, are also rendered on the
-    * element; use `attrs` for attributes not covered by the type.
-    */
-   role?: StringProp;
    onClick?: string | ((e: React.MouseEvent | null, instance: HtmlElementInstance<MenuItem>) => void);
    onMouseDown?: string | ((e: React.MouseEvent, instance: HtmlElementInstance<MenuItem>) => void);
 }
@@ -329,7 +323,7 @@ class MenuItemComponent extends VDOM.Component<MenuItemComponentProps, MenuItemC
 
       return (
          <div
-            {...widget.getHtmlAttributes(data)}
+            {...data.attrs}
             className={classNames}
             style={data.style}
             tabIndex={!data.disabled && (widget.dropdown || widget.onClick || widget.checked) ? 0 : undefined}

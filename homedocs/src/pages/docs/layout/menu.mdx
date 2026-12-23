@@ -62,6 +62,16 @@ Add `icons` to `Menu` to reserve space for icons. Use `icon` on `MenuItem` for a
 
 Set `overflow` on horizontal menus to automatically move items that don't fit into an overflow submenu. Use `MenuSpacer` to push items to the right side.
 
+## Accessibility
+
+`role`, `aria-*` and other HTML attributes set on `Menu` and `MenuItem` are rendered. No roles are set by default, as menus are often used for site navigation, where a plain list is appropriate. For application menus, set the roles on both the menu and its items:
+
+```tsx
+<Menu horizontal role="menubar" aria-label="Main">
+  <MenuItem role="menuitem">File</MenuItem>
+</Menu>
+```
+
 ## Menu Configuration
 
 | Property | Type | Description |

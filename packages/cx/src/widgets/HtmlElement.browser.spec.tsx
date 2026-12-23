@@ -1,10 +1,12 @@
-import { describe, it } from "vitest";
+import { afterEach, describe, it } from "vitest";
 import { Store } from "../data/Store";
 import assert from "assert";
 import { render, settle, markup } from "../util/test/render";
 import { bind } from "../ui/bind";
 import { VDOM } from "../ui/Widget";
 import { Instance } from "../ui/Instance";
+import { Button } from "./Button";
+import { HtmlElement } from "./HtmlElement";
 
 describe("HtmlElement", () => {
   it("renders textual content provided through the text property", async () => {
@@ -44,17 +46,103 @@ describe("HtmlElement", () => {
     assert.equal(screen.html(), '<a href="#" title="title">Link</a>');
   });
 
-  it("renders data attributes", async () => {
+  it("renders data attributes if renderDataAttributes is set", async () => {
     let store = new Store({ data: { id: 7 } });
 
     const screen = await render(
       <cx>
-        <div data-testid="box" data-id={bind("id")} data={{ kind: "card" }} />
+        <div renderDataAttributes data-testid="box" data-id={bind("id")} />
       </cx>,
       { store },
     );
 
-    assert.equal(screen.html(), '<div data-kind="card" data-testid="box" data-id="7"></div>');
+    assert.equal(screen.html(), '<div data-testid="box" data-id="7"></div>');
+  });
+
+  it("renders data attributes of elements created from a configuration object", async () => {
+    const screen = await render(HtmlElement.create({ tag: "div", renderDataAttributes: true, "data-testid": "box" } as any));
+    assert.equal(screen.html(), '<div data-testid="box"></div>');
+  });
+
+  it("makes data attributes and the data prop available to event handlers", async () => {
+    let received: any;
+
+    const screen = await render(
+      <cx>
+        <div
+          data-id={bind("id")}
+          data={{ kind: "card" }}
+          text="Test"
+          onClick={(e, instance) => {
+            received = instance.data.data;
+          }}
+        />
+      </cx>,
+      { store: new Store({ data: { id: 7 } }) },
+    );
+
+    assert.equal(screen.html(), "<div>Test</div>");
+    await settle(() => screen.getByText("Test").click());
+    assert.deepEqual(received, { id: 7, kind: "card" });
+  });
+
+  it("does not add attributes to attrs and data objects shared with other elements", async () => {
+    let attrs = { title: "shared" };
+    let data = { kind: "card" };
+
+    const screen = await render(
+      <cx>
+        <div>
+          <div attrs={attrs} data={data} id="first" data-id="1" renderDataAttributes />
+          <div attrs={attrs} data={data} renderDataAttributes />
+        </div>
+      </cx>,
+    );
+
+    assert.equal(
+      screen.html(),
+      markup`
+        <div>
+           <div title="shared" id="first" data-id="1"></div>
+           <div title="shared"></div>
+        </div>
+      `,
+    );
+    assert.deepEqual(attrs, { title: "shared" });
+    assert.deepEqual(data, { kind: "card" });
+  });
+
+  describe("renderDataAttributes", () => {
+    afterEach(() => {
+      HtmlElement.prototype.renderDataAttributes = false;
+    });
+
+    it("is off by default", async () => {
+      const screen = await render(
+        <cx>
+          <div data-id="7" role="note" aria-label="Note" />
+        </cx>,
+      );
+
+      assert.equal(screen.html(), '<div role="note" aria-label="Note"></div>');
+    });
+
+    it("can be turned on for the whole app and off for an element", async () => {
+      HtmlElement.prototype.renderDataAttributes = true;
+
+      const screen = await render(
+        <cx>
+          <div>
+            <div data-id="1" />
+            <div data-id="2" renderDataAttributes={false} />
+            <Button data-id="3" text="Save" />
+          </div>
+        </cx>,
+      );
+
+      const ids = Array.from(screen.container.querySelectorAll("[data-id]"), (el) => el.getAttribute("data-id"));
+      assert.deepEqual(ids, ["1", "3"]);
+    });
   });
 
   it("supports SVG elements with camelCase attributes", async () => {

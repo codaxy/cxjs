@@ -10,7 +10,13 @@ describe("MenuItem", () => {
       const screen = await render(
          <cx>
             <Menu horizontal>
-               <MenuItem role="button" aria-label="Add tab" aria-haspopup="menu" data-testid="add-tab">
+               <MenuItem
+                  role="button"
+                  aria-label="Add tab"
+                  aria-haspopup="menu"
+                  renderDataAttributes
+                  data-testid="add-tab"
+               >
                   +
                   <Menu putInto="dropdown">
                      <MenuItem>New</MenuItem>
@@ -27,6 +33,20 @@ describe("MenuItem", () => {
       assert.equal(el.tabIndex, 0);
    });
 
+   it("does not render data attributes by default", async () => {
+      const screen = await render(
+         <cx>
+            <MenuItem role="button" data-testid="add-tab">
+               Add
+            </MenuItem>
+         </cx>,
+      );
+
+      const el = screen.container.querySelector(".cxb-menuitem")!;
+      assert.equal(el.getAttribute("role"), "button");
+      assert.ok(!el.hasAttribute("data-testid"));
+   });
+
    it("updates bound attributes", async () => {
       interface Model {
          label: string;
@@ -36,7 +56,7 @@ describe("MenuItem", () => {
 
       const screen = await render(
          <cx>
-            <MenuItem aria-label={m.label} data-label={m.label} onClick={() => {}}>
+            <MenuItem aria-label={m.label} renderDataAttributes data-label={m.label} onClick={() => {}}>
                +
             </MenuItem>
          </cx>,
