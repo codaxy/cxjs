@@ -68,9 +68,24 @@ Set `overflow` on horizontal menus to automatically move items that don't fit in
 
 ```tsx
 <Menu horizontal role="menubar" aria-label="Main">
-  <MenuItem role="menuitem">File</MenuItem>
+  <Submenu role="menuitem">
+    File
+    <Menu putInto="dropdown" role="menu">
+      <MenuItem role="menuitem">New</MenuItem>
+      <MenuItem role="menuitemcheckbox" checked={m.autoSave}>Auto save</MenuItem>
+    </Menu>
+  </Submenu>
 </Menu>
 ```
+
+Items with a role automatically get the matching ARIA states:
+
+- `aria-expanded` if the item has a dropdown
+- `aria-haspopup` if the dropdown's root element has a role such as `menu` or `dialog`
+- `aria-disabled` if the item is disabled
+- `aria-checked` if the item uses `checked` and has a role such as `menuitemcheckbox`
+
+Values set explicitly on the item take precedence.
 
 ## Menu Configuration
 

@@ -207,6 +207,25 @@ MenuItem.prototype.openOnFocus = true;
 Widget.alias("submenu", MenuItem);
 Localization.registerPrototype("cx/widgets/MenuItem", MenuItem);
 
+const popupRoles = ["menu", "listbox", "tree", "grid", "dialog"];
+const checkableRoles = ["menuitemcheckbox", "menuitemradio", "checkbox", "radio", "switch"];
+
+// ARIA states are meaningful only on elements with a role, which is set by the application
+function getAriaStates(widget: MenuItem, data: any, dropdownOpen: boolean): Record<string, any> | undefined {
+   let role = data.attrs?.role;
+   if (!role || role == "none" || role == "presentation") return undefined;
+
+   let result: Record<string, any> = {};
+   if (widget.dropdown) {
+      result["aria-expanded"] = dropdownOpen;
+      // aria-haspopup must match the role of the popup
+      if (popupRoles.includes(widget.dropdown.role)) result["aria-haspopup"] = widget.dropdown.role;
+   }
+   if (data.disabled) result["aria-disabled"] = true;
+   if (widget.checked != null && checkableRoles.includes(role)) result["aria-checked"] = !!data.checked;
+   return result;
+}
+
 interface MenuItemComponentProps {
    instance: MenuItemInstance;
    data: any;
@@ -323,6 +342,7 @@ class MenuItemComponent extends VDOM.Component<MenuItemComponentProps, MenuItemC
 
       return (
          <div
+            {...getAriaStates(widget, data, this.state.dropdownOpen)}
             {...data.attrs}
             className={classNames}
             style={data.style}
