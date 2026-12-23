@@ -4,6 +4,24 @@ title: Changelog
 description: Version history and release notes
 ---
 
+## cx\@26.12.1
+
+**Features**
+
+- `Menu`, `MenuItem` and `Submenu` now render HTML attributes set on them, such as `role`, `aria-label` and `id`, which were ignored before. No roles are set by default; in a `Menu` with the role `menu` or `menubar`, the list items around the menu items get `role="none"`. See [Menu](/docs/layout/menu) ([#1389](https://github.com/codaxy/cxjs/pull/1389))
+- A `MenuItem` or `Submenu` with a `role` gets the matching ARIA states: `aria-expanded` if it has a dropdown, `aria-haspopup` if the dropdown has a role such as `menu` or `dialog`, `aria-disabled` if it is disabled, and `aria-checked` if it uses `checked` and has a role such as `menuitemcheckbox`. Values set on the item take precedence ([#1397](https://github.com/codaxy/cxjs/pull/1397))
+- New `renderDataAttributes` option of HTML elements and widgets based on `HtmlElement`, such as `Button` and `MenuItem`, renders their `data-*` attributes, e.g. `data-testid`. By default, these are still only available to event handlers through `data`. Set `HtmlElement.prototype.renderDataAttributes = true` to render them in the whole application ([#1389](https://github.com/codaxy/cxjs/pull/1389))
+- `role` is now accepted by the types of all widgets based on `HtmlElement`, e.g. `Tab` and `Heading` ([#1389](https://github.com/codaxy/cxjs/pull/1389))
+
+**Fixes**
+
+- A window opened with `open` can again be closed after a `Dropdown` inside it is dismissed by clicking elsewhere. Since 26.12.0, the close button, Escape and the function returned by `open` did nothing in that case ([#1396](https://github.com/codaxy/cxjs/pull/1396))
+- `onBeforeDismiss` of a window opened with `open` is now also called if the window contains another overlay, such as a `Dropdown`. Previously the window closed without calling it once the dropdown had been shown ([#1396](https://github.com/codaxy/cxjs/pull/1396))
+- An `UploadButton` with both `icon` and `text` no longer shows the icon on top of the text ([#1392](https://github.com/codaxy/cxjs/pull/1392))
+- HTML elements given the same `attrs` or `data` object no longer receive each other's attributes ([#1389](https://github.com/codaxy/cxjs/pull/1389))
+
+---
+
 ## cx\@26.12.0
 
 **Features**
