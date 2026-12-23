@@ -5,6 +5,7 @@ import { Store } from "../../data/Store";
 import { Instance } from "../../ui/Instance";
 import { Controller } from "../../ui/Controller";
 import { render, settle } from "../../util/test/render";
+import { Dropdown } from "./Dropdown";
 import { Window } from "./Window";
 import assert from "assert";
 
@@ -287,5 +288,107 @@ describe("Window onBeforeDismiss with a promise", () => {
 
       check.resolve(true);
       await expect.poll(() => document.querySelector(".cxb-window")).toBeNull();
+   });
+});
+
+describe("Window opened with open that contains a dropdown", () => {
+   interface DropdownModel {
+      open: boolean;
+   }
+
+   const m = createModel<DropdownModel>();
+
+   // opens a window, opens the dropdown inside it and dismisses the dropdown by moving the focus elsewhere
+   async function setup(config: { onBeforeDismiss?: () => boolean } = {}) {
+      let store = new Store<DropdownModel>({ data: { open: false } });
+      let dismiss = Window.create({
+         title: "Opened",
+         closable: true,
+         closeOnEscape: true,
+         ...config,
+         items: (
+            <cx>
+               <input class="outside" />
+               <div>
+                  <Dropdown visible={m.open} autoFocus focusable dismissOnFocusOut arrow offset={10}>
+                     <input class="inside" />
+                  </Dropdown>
+               </div>
+            </cx>
+         ),
+      }).open(store);
+      await expect.poll(() => document.querySelector(".outside")).toBeTruthy();
+
+      await settle(() => store.set(m.open, true));
+      await expect.poll(() => document.querySelector(".inside")).toBeTruthy();
+      await settle(() => document.querySelector<HTMLElement>(".inside")!.focus());
+      await settle(() => document.querySelector<HTMLElement>(".outside")!.focus());
+      await expect.poll(() => document.querySelector(".inside")).toBeNull();
+      assert.equal(store.get(m.open), false);
+      return dismiss;
+   }
+
+   async function expectClosed() {
+      await expect.poll(() => document.querySelector(".cxb-window")).toBeNull();
+   }
+
+   it("can be closed with the close button after the dropdown is dismissed", async () => {
+      await setup();
+      await settle(() => userEvent.click(document.querySelector(".cxb-window button")!));
+      await expectClosed();
+   });
+
+   it("can be closed with Escape after the dropdown is dismissed", async () => {
+      await setup();
+      await settle(() => userEvent.keyboard("{Escape}"));
+      await expectClosed();
+   });
+
+   it("still invokes its own onBeforeDismiss after the dropdown is dismissed", async () => {
+      let allow = false;
+      let calls = 0;
+      let dismiss = await setup({
+         onBeforeDismiss: () => {
+            calls++;
+            return allow;
+         },
+      });
+
+      dismiss();
+      await settle();
+      assert.equal(calls, 1);
+      assert.ok(document.querySelector(".cxb-window"), "the window was closed");
+
+      allow = true;
+      dismiss();
+      await expectClosed();
+      assert.equal(calls, 2);
+   });
+
+   it("invokes its own onBeforeDismiss while the dropdown is open", async () => {
+      let allow = false;
+      let store = new Store<DropdownModel>({ data: { open: true } });
+      let dismiss = Window.create({
+         title: "Opened",
+         onBeforeDismiss: () => allow,
+         items: (
+            <cx>
+               <div>
+                  <Dropdown visible={m.open}>
+                     <input class="inside" />
+                  </Dropdown>
+               </div>
+            </cx>
+         ),
+      }).open(store);
+      await expect.poll(() => document.querySelector(".inside")).toBeTruthy();
+
+      dismiss();
+      await settle();
+      assert.ok(document.querySelector(".cxb-window"), "the window was closed");
+
+      allow = true;
+      dismiss();
+      await expectClosed();
    });
 });

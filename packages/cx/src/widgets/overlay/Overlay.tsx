@@ -139,7 +139,7 @@ export interface OverlayOpenOptions {
    name?: string;
    dismiss?: () => void;
    parentEl?: Element;
-   subscribeToBeforeDismiss?: (callback: () => boolean | Promise<boolean>) => void;
+   subscribeToBeforeDismiss?: (callback: () => boolean | Promise<boolean>, instance: Instance) => void;
    destroyDelay?: number;
    removeParentDOMElement?: boolean;
 }
@@ -396,8 +396,9 @@ export class OverlayBase<
                beforeDismiss = null;
             });
          },
-         subscribeToBeforeDismiss: (cb: () => boolean | Promise<boolean>) => {
-            beforeDismiss = cb;
+         subscribeToBeforeDismiss: (cb: () => boolean | Promise<boolean>, instance: Instance) => {
+            // overlays declared inside this one share the options, but must not take over its dismiss check
+            if (instance.widget === this) beforeDismiss = cb;
          },
       };
       options.name = options.name || "overlay";
@@ -522,7 +523,7 @@ class OverlayContent extends VDOM.Component<OverlayContentProps, {}> {
 export interface OverlayComponentProps {
    instance: OverlayInstance;
    parentEl?: HTMLElement;
-   subscribeToBeforeDismiss?: (cb: () => boolean | Promise<boolean>) => void;
+   subscribeToBeforeDismiss?: (cb: () => boolean | Promise<boolean>, instance: Instance) => void;
    children: any;
    beaconEl: HTMLElement | null;
 }
@@ -904,7 +905,7 @@ export class OverlayComponent<
       instance.onBeforeDismiss = this.onBeforeDismiss.bind(this);
 
       if (subscribeToBeforeDismiss) {
-         subscribeToBeforeDismiss(instance.onBeforeDismiss);
+         subscribeToBeforeDismiss(instance.onBeforeDismiss, instance);
       }
 
       if (widget.animate) {
