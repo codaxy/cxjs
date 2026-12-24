@@ -223,6 +223,38 @@ describe("Grid column resizing", () => {
       assert.ok(fitted >= widest, `fitted ${fitted}, content ${widest}`);
       assert.equal(store.get(m.widths).city, fitted);
    });
+
+   async function fitColumn(column: Partial<GridColumnConfig>, data: Partial<Model> = {}) {
+      let { screen } = await setup(
+         [
+            { header: "A long city header", field: "city", resizable: true, ...column },
+            { header: "Q1", field: "q1" },
+         ],
+         { scrollable: true, border: true, style: "height: 200px; width: 700px" },
+         data,
+      );
+      await commands.mouse([{ dblclick: resizer(screen, "A long city header") }]);
+      await settle();
+      return width(headerCell(screen, "A long city header"));
+   }
+
+   it("leaves the header out on double click if ignoreHeaderWidth is set", async () => {
+      let withHeader = await fitColumn({});
+      let onColumn = await fitColumn({ ignoreHeaderWidth: true });
+      let onHeader = await fitColumn({
+         resizable: false,
+         header: { text: "A long city header", resizable: true, ignoreHeaderWidth: true },
+      });
+
+      assert.ok(onColumn < withHeader, `without header ${onColumn}, with header ${withHeader}`);
+      assert.ok(onColumn > 30, `without header ${onColumn}`);
+      assert.equal(onHeader, onColumn);
+   });
+
+   it("fits the column to the header if there are no rows, even with ignoreHeaderWidth", async () => {
+      let withHeader = await fitColumn({}, { records: [] });
+      assert.equal(await fitColumn({ ignoreHeaderWidth: true }, { records: [] }), withHeader);
+   });
 });
 
 describe("Grid column reordering", () => {

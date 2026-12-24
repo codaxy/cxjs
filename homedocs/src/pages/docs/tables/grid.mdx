@@ -321,6 +321,7 @@ See also: [Row Drag and Drop](/docs/tables/row-drag-and-drop)
 | `cellEditable`     | `boolean`  | Set to `true` to enable cell editing. Columns must specify `editor` field. |
 | `onBeforeCellEdit` | `function` | Callback before cell edit. Return `false` to prevent edit mode.            |
 | `onCellEdited`     | `function` | Callback after a cell has been successfully edited.                        |
+| `onCellKeyDown`    | `function` | Callback executed on key down while a cell has the cursor. Return `false` to prevent the default behavior. |
 
 ### Focus & Hover
 
@@ -376,6 +377,7 @@ See also: [Row Drag and Drop](/docs/tables/row-drag-and-drop)
 | `editor`               | `object`           | Cell editor configuration.                              |
 | `draggable`            | `boolean`          | Make column draggable for reordering.                   |
 | `resizable`            | `boolean`          | Make column resizable.                                  |
+| `ignoreHeaderWidth`    | `boolean`          | Leave the header out when the column is fitted to its content by double-clicking the resizer. |
 | `mergeCells`           | `string`           | Merge adjacent cells: `same-value` or `always`.         |
 
 ## Column Header Configuration

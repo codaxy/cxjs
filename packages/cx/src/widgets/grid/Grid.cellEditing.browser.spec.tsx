@@ -260,3 +260,29 @@ describe("Grid cell editing", () => {
       );
    });
 });
+
+describe("Grid onCellKeyDown", () => {
+   it("reports the cell with the cursor and prevents the default behavior by returning false", async () => {
+      let calls: [string, number, string][] = [];
+      let { store, widget } = setup({
+         onCellKeyDown: (e, instance, { cellIndex, record }) => {
+            calls.push([e.key, cellIndex, record.store.get(m.$record.name)]);
+            if (e.key == "Delete") record.store.delete(m.$record.city);
+            return e.key != "ArrowDown";
+         },
+      });
+      let screen = await render(widget, { store });
+
+      await click(screen, "City 2");
+      await press("{Delete}");
+      assert.equal(store.get(m.records)[1].city, undefined);
+
+      await press("{ArrowDown}{ArrowLeft}");
+      assert.equal(cursorCell(screen), "Name 2");
+      assert.deepEqual(calls, [
+         ["Delete", 1, "Name 2"],
+         ["ArrowDown", 1, "Name 2"],
+         ["ArrowLeft", 1, "Name 2"],
+      ]);
+   });
+});
