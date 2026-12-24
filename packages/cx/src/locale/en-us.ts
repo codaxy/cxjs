@@ -71,6 +71,7 @@ Localization.localize(c, "cx/widgets/UploadButton", {
 
 // MsgBox
 Localization.localize(c, "cx/widgets/MsgBox", {
+   okText: "OK",
    yesText: "Yes",
    noText: "No",
 });

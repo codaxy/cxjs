@@ -17,6 +17,9 @@ import MsgBoxYesNoExampleCode from "../../../examples/layout/MsgBoxYesNoExample.
 import MsgBoxRichContentExample from "../../../examples/layout/MsgBoxRichContentExample.tsx";
 import MsgBoxRichContentExampleCode from "../../../examples/layout/MsgBoxRichContentExample.tsx?raw";
 
+import MsgBoxButtonsExample from "../../../examples/layout/MsgBoxButtonsExample.tsx";
+import MsgBoxButtonsExampleCode from "../../../examples/layout/MsgBoxButtonsExample.tsx?raw";
+
 # MsgBox
 
 <ImportPath path="import { MsgBox } from 'cx/widgets';" />
@@ -49,6 +52,35 @@ For messages with formatted content, links, or images, use the `children` proper
   <MsgBoxRichContentExample client:load />
 </CodeExample>
 
+## Button Configuration
+
+Use `okButton`, `yesButton` and `noButton` to configure the buttons with `Button` properties, such as `mod`, `icon` or `className`. Clicks are handled by the dialog, so `onClick` is not accepted; use `callback` instead. The `okText`, `yesText`, `noText`, `yesButtonMod` and `noButtonMod` shorthands take precedence over these configs. Use `className` to add CSS classes to the dialog window.
+
+<CodeExample code={MsgBoxButtonsExampleCode}>
+  <MsgBoxButtonsExample client:load />
+</CodeExample>
+
+## Global Configuration
+
+To configure the buttons of all message boxes in the application, set the defaults on the `MsgBox` prototype. Options passed to `alert` and `yesNo` override them.
+
+```tsx
+MsgBox.prototype.buttonMod = "hollow"; // used by buttons without their own mod
+MsgBox.prototype.okButton = { mod: "primary" };
+MsgBox.prototype.yesButton = { mod: "primary", icon: "check" };
+MsgBox.prototype.noButton = { icon: "x" };
+```
+
+The default button texts `okText`, `yesText` and `noText` are also set on the prototype and can be translated with `Localization`:
+
+```tsx
+Localization.localize("es", "cx/widgets/MsgBox", {
+  okText: "Aceptar",
+  yesText: "Sí",
+  noText: "No",
+});
+```
+
 ## Methods
 
 | Method | Description |
@@ -68,10 +100,14 @@ Both methods accept either a message string or a configuration object with these
 | `children` | `any` | Rich content (Cx components) to display instead of a plain message. |
 | `items` | `any` | Alias for `children`. |
 | `style` | `string` | CSS style for the dialog window. |
+| `className` | `string` | Additional CSS class(es) for the dialog window. |
 | `store` | `Store` | Store instance to use for the dialog. |
 | `okText` | `string` | Custom text for the OK button. Default: `"OK"`. |
 | `yesText` | `string` | Custom text for the Yes button. Default: `"Yes"`. |
 | `noText` | `string` | Custom text for the No button. Default: `"No"`. |
 | `yesButtonMod` | `string` | Visual modifier for the Yes button. |
 | `noButtonMod` | `string` | Visual modifier for the No button. |
+| `okButton` | `object` | Configuration of the OK button, e.g. `{ mod: "primary", icon: "check" }`. |
+| `yesButton` | `object` | Configuration of the Yes button, e.g. `{ mod: "danger", icon: "trash" }`. |
+| `noButton` | `object` | Configuration of the No button, e.g. `{ mod: "hollow", icon: "x" }`. |
 | `callback` | `function` | Optional callback invoked before closing. Return `false` to prevent closing. |

@@ -1,22 +1,36 @@
 import { Window } from "./Window";
-import { Button } from "../Button";
+import { Button, ButtonConfig } from "../Button";
 import { Localization } from "../../ui/Localization";
 import { FlexRow } from "../FlexBox";
 import { registerAlertImpl } from "./alerts";
 import { isString } from "../../util/isString";
 import { Instance } from "../../ui/Instance";
 
+/** Configuration of a message box button, e.g. `{ mod: "primary", icon: "check" }`. */
+export type MsgBoxButtonConfig = Omit<
+  ButtonConfig,
+  "onClick" | "children" | "items"
+>;
+
 export interface MsgBoxOptions {
   message?: string;
   title?: string;
   header?: string;
   style?: string;
+  /** Additional CSS class(es) applied to the message box window. */
+  className?: string;
   callback?: (option?: string) => boolean | void;
   okText?: string;
   yesText?: string;
   noText?: string;
   yesButtonMod?: string;
   noButtonMod?: string;
+  /** Configuration of the OK button, such as `mod`, `icon` or `className`. */
+  okButton?: MsgBoxButtonConfig;
+  /** Configuration of the Yes button, such as `mod`, `icon` or `className`. */
+  yesButton?: MsgBoxButtonConfig;
+  /** Configuration of the No button, such as `mod`, `icon` or `className`. */
+  noButton?: MsgBoxButtonConfig;
   items?: any;
   children?: any;
   store?: any;
@@ -25,6 +39,9 @@ export interface MsgBoxOptions {
 
 export class MsgBox {
   buttonMod?: string;
+  okButton?: MsgBoxButtonConfig;
+  yesButton?: MsgBoxButtonConfig;
+  noButton?: MsgBoxButtonConfig;
   footerDirection?: string;
   footerJustify?:
     | "start"
@@ -34,6 +51,7 @@ export class MsgBox {
     | "space-around"
     | "space-evenly"
     | false;
+  okText?: string;
   yesText?: string;
   noText?: string;
 
@@ -63,6 +81,7 @@ export class MsgBox {
             resizable={false}
             closable={false}
             style={opts.style || "max-width: 90vw"}
+            className={opts.className}
             dismissOnPopState
           >
             {opts.message || opts.items || opts.children}
@@ -71,9 +90,14 @@ export class MsgBox {
               direction={MsgBox.prototype.footerDirection}
               justify={MsgBox.prototype.footerJustify}
             >
-              <Button mod={MsgBox.prototype.buttonMod} onClick={callback}>
-                {opts.okText || "OK"}
-              </Button>
+              <Button
+                text={MsgBox.prototype.okText}
+                mod={MsgBox.prototype.buttonMod}
+                {...MsgBox.prototype.okButton}
+                {...opts.okButton}
+                {...(opts.okText && { text: opts.okText })}
+                onClick={callback}
+              />
             </FlexRow>
           </Window>
         </cx>,
@@ -109,6 +133,7 @@ export class MsgBox {
             resizable={false}
             closable={false}
             style={opts.style || "max-width: 90vw"}
+            className={opts.className}
             dismissOnPopState
           >
             {opts.message || opts.items || opts.children}
@@ -119,17 +144,23 @@ export class MsgBox {
               hspacing="small"
             >
               <Button
-                mod={opts.yesButtonMod || MsgBox.prototype.buttonMod}
+                text={MsgBox.prototype.yesText}
+                mod={MsgBox.prototype.buttonMod}
+                {...MsgBox.prototype.yesButton}
+                {...opts.yesButton}
+                {...(opts.yesText && { text: opts.yesText })}
+                {...(opts.yesButtonMod && { mod: opts.yesButtonMod })}
                 onClick={callback("yes")}
-              >
-                {opts.yesText || MsgBox.prototype.yesText}
-              </Button>
+              />
               <Button
-                mod={opts.noButtonMod || MsgBox.prototype.buttonMod}
+                text={MsgBox.prototype.noText}
+                mod={MsgBox.prototype.buttonMod}
+                {...MsgBox.prototype.noButton}
+                {...opts.noButton}
+                {...(opts.noText && { text: opts.noText })}
+                {...(opts.noButtonMod && { mod: opts.noButtonMod })}
                 onClick={callback("no")}
-              >
-                {opts.noText || MsgBox.prototype.noText}
-              </Button>
+              />
             </FlexRow>
           </Window>
         </cx>,
@@ -143,6 +174,7 @@ export class MsgBox {
 MsgBox.prototype.buttonMod = undefined;
 MsgBox.prototype.footerDirection = "row";
 MsgBox.prototype.footerJustify = "center";
+MsgBox.prototype.okText = "OK";
 MsgBox.prototype.yesText = "Yes";
 MsgBox.prototype.noText = "No";
 Localization.registerPrototype("cx/widgets/MsgBox", MsgBox);
