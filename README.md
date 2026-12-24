@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://cxjs.io">
-    <img src="misc/logo/cx.svg" alt="cxjs logo" height="140">
+    <img src="legacy/misc/logo/cx.svg" alt="cxjs logo" height="140">
   </a>
 </p>
 
