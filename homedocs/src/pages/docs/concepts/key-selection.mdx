@@ -35,7 +35,7 @@ KeySelection stores selected keys separately from the data. Only the key values 
 | Property             | Type        | Default   | Description                                              |
 | -------------------- | ----------- | --------- | -------------------------------------------------------- |
 | `keyField`           | `string`    | —         | Field on each record used as the unique key              |
-| `bind` / `selection` | `Prop<any>` | —         | Binding for the selected key(s)                          |
+| `bind` / `selection` | `Prop<any>` | —         | Binding or a `Ref` for the selected key(s)               |
 | `storage`            | `string`    | `"array"` | Storage format: `array` or `hash`                        |
 | `multiple`           | `boolean`   | `false`   | Enable multiple selection                                |
 | `toggle`             | `boolean`   | `false`   | Enable toggle mode (clicking selected item deselects it) |

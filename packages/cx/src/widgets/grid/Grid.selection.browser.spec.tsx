@@ -82,6 +82,28 @@ describe("Grid selection", () => {
       assert.deepEqual(rowsWithClass(screen, "cxs-selected"), [1]);
    });
 
+   it("supports refs", async () => {
+      let { store, widget } = setup();
+      widget = (
+         <cx>
+            <Grid
+               records={m.records}
+               keyField="id"
+               selection={{ type: KeySelection, bind: store.ref(m.selection) }}
+               columns={[{ header: "Name", field: "name" }]}
+            />
+         </cx>
+      );
+      let screen = await render(widget, { store });
+
+      await click(screen, "Name 2");
+      assert.equal(store.get(m.selection), 2);
+      assert.deepEqual(rowsWithClass(screen, "cxs-selected"), [2]);
+
+      await settle(() => store.set(m.selection, 4));
+      assert.deepEqual(rowsWithClass(screen, "cxs-selected"), [4]);
+   });
+
    it("replaces the selection on click, toggles on ctrl+click and selects a range on shift+click", async () => {
       let { store, widget } = setup();
       let screen = await render(widget, { store });
