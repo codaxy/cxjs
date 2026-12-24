@@ -166,8 +166,12 @@ describe("Format - significant digits flag", function () {
       assert.equal(Format.value(1.23456, "n;2;4;s"), "1.235");
    });
 
-   it("uses three significant digits by default", function () {
+   it("uses exactly three significant digits by default", function () {
       assert.equal(Format.value(1234.5, "n;;;s"), "1,230");
+      assert.equal(Format.value(1.1, "n;s"), "1.10");
+      assert.equal(Format.value(1000000, "n;cs"), "1.00M");
+      assert.equal(Format.value(1000000, "n;3;cs"), "1.00M");
+      assert.equal(Format.value(1000000, "n;;3;cs"), "1M");
    });
 
    it("gives even precision with compact notation", function () {

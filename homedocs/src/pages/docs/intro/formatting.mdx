@@ -109,7 +109,7 @@ Flags can be combined, e.g., `+ac`. The default currency is determined by cultur
 
 Flags can also follow the last digit value used, leaving out the empty values in between: `n;c` is short for `n;;;c`, `n;3;s` for `n;3;;s`, and `currency;EUR;a` for `currency;EUR;;;a`. Flags always come after the digits, and unknown flags are ignored.
 
-With the `s` flag, the min and max values count significant digits instead of decimal places, which keeps the precision even across values of different sizes, especially with compact notation: `n;3;cs` shows `1.18M`, `894K` and `11.3M`. Trailing zeros are kept up to the min value, e.g., `1.1` shows as `1.10` with `n;3;s` and as `1.1` with `n;;3;s`. Without digits, `n;s` uses at most 3 significant digits.
+With the `s` flag, the min and max values count significant digits instead of decimal places, which keeps the precision even across values of different sizes, especially with compact notation: `n;3;cs` shows `1.18M`, `894K` and `11.3M`. Trailing zeros are kept up to the min value, e.g., `1.1` shows as `1.10` with `n;3;s` and as `1.1` with `n;;3;s`. Without digits, exactly 3 significant digits are used, so `n;s` is the same as `n;3;s`.
 
 With the `a` and `z` flags, a value that rounds to zero at the displayed precision counts as zero. For example, `-0.001` with the `n;2;a` format shows as `0.00`, and `0.1 + 0.2 - 0.3` with `n;2;z|-` shows as `-`. With compact notation and significant digits, only exact zero counts as zero.
 

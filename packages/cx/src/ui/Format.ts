@@ -94,17 +94,17 @@ function getNumberFormatter(options: Intl.NumberFormatOptions, flags?: string): 
 }
 
 // Resolves the digit arguments of number formats. With the `s` flag they count significant digits
-// instead of fraction digits.
+// instead of fraction digits, and default to exactly three.
 function resolveDigits(minDigits: any, maxDigits: any, flags?: string): Intl.NumberFormatOptions {
    if (flags == null || flags.indexOf("s") < 0) return resolveMinMaxFractionDigits(minDigits, maxDigits);
 
    let min = minDigits != null && minDigits !== "" ? Number(minDigits) : undefined;
    let max = maxDigits != null && maxDigits !== "" ? Number(maxDigits) : undefined;
+   if (min == null && max == null) min = 3;
    if (min != null && (max == null || max < min)) max = min;
-   if (max == null) max = 3;
 
    let clamp = (digits: number) => Math.min(21, Math.max(1, digits));
-   let result: Intl.NumberFormatOptions = { maximumSignificantDigits: clamp(max) };
+   let result: Intl.NumberFormatOptions = { maximumSignificantDigits: clamp(max!) };
    if (min != null) result.minimumSignificantDigits = clamp(min);
    return result;
 }
