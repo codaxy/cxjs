@@ -59,3 +59,5 @@ These properties are handled by the framework and should not be used inside the 
 | `layout`      | `Layout`     | Inner layout applied to child elements.                                                  |
 | `outerLayout` | `Layout`     | Outer layout that wraps the component.                                                   |
 | `putInto`     | `string`     | Content placeholder name for outer layouts. Alias: `contentFor`.                         |
+
+In development, a warning is shown in the console if `layout` is not a valid layout, e.g. `<Dashboard layout="compact" />`. Use a different name for such properties.
