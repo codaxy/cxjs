@@ -454,7 +454,7 @@ export interface PieSliceConfig extends StyledContainerConfig {
   /** Used to indicate if a slice is active or not. Inactive slices are not rendered. */
   active?: BooleanProp;
 
-  /** Inner radius of the slice. Default is `0`. */
+  /** Inner radius of the slice, limited to the outer radius `r`. Default is `0`. */
   r0?: NumberProp;
 
   /** Outer radius of the slice. Default is `50`. */
@@ -592,6 +592,7 @@ export class PieSlice extends Container {
     let { data } = instance;
 
     if (data.name && !data.colorName) data.colorName = data.name;
+    if (data.r0 > data.r) data.r0 = data.r;
 
     super.prepareData(context, instance);
   }
