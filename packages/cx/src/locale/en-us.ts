@@ -26,9 +26,12 @@ const calendarErrorMessages = {
    minExclusiveErrorText: "Select a date after {0:d}.",
 };
 
+const disabledDaysOfWeekErrorText = "Selected day of week is not allowed.";
+
 // Calendar
 Localization.localize(c, "cx/widgets/Calendar", {
    ...calendarErrorMessages,
+   disabledDaysOfWeekErrorText,
    todayButtonText: "Today",
    startWithMonday: false,
 });
@@ -36,7 +39,7 @@ Localization.localize(c, "cx/widgets/Calendar", {
 // MonthPicker
 Localization.localize(c, "cx/widgets/MonthPicker", calendarErrorMessages);
 
-// In common for DateField and MonthField
+// In common for DateField, DateTimeField and MonthField
 const dateFieldErrorMessages = {
    ...calendarErrorMessages,
    inputErrorText: "Invalid date entered.",
@@ -46,7 +49,10 @@ const dateFieldErrorMessages = {
 Localization.localize(c, "cx/widgets/MonthField", dateFieldErrorMessages);
 
 // DateField
-Localization.localize(c, "cx/widgets/DateField", dateFieldErrorMessages);
+Localization.localize(c, "cx/widgets/DateField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
+
+// DateTimeField
+Localization.localize(c, "cx/widgets/DateTimeField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
 
 // NumberField
 Localization.localize(c, "cx/widgets/NumberField", {
@@ -66,7 +72,7 @@ Localization.localize(c, "cx/widgets/TextField", {
 
 // UploadButton
 Localization.localize(c, "cx/widgets/UploadButton", {
-   validationErrorText: "Upload is in progress.",
+   uploadInProgressText: "Upload is in progress.",
 });
 
 // MsgBox

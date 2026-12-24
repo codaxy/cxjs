@@ -21,15 +21,18 @@ Localization.localize(c, "cx/widgets/LookupField", {
 
 // In common for Calendar and MonthPicker
 const calendarErrorMessages = {
-   maxValueErrorText: "De geselecteerde datum is later dan de laatst toegestane datum {0: d}",
-   maxExclusiveErrorText: "De geselecteerde datum moet vóór {0: d}",
-   minValueErrorText: "De geselecteerde datum is eerder dan {0: d}",
-   minExclusiveErrorText: "De geselecteerde datum moet later zijn dan {0: d}",
+   maxValueErrorText: "De geselecteerde datum is later dan de laatst toegestane datum {0:d}",
+   maxExclusiveErrorText: "De geselecteerde datum moet vóór {0:d} liggen",
+   minValueErrorText: "De geselecteerde datum is eerder dan {0:d}",
+   minExclusiveErrorText: "De geselecteerde datum moet later zijn dan {0:d}",
 };
+
+const disabledDaysOfWeekErrorText = "De geselecteerde dag van de week is niet toegestaan.";
 
 // Calendar
 Localization.localize(c, "cx/widgets/Calendar", {
    ...calendarErrorMessages,
+   disabledDaysOfWeekErrorText,
    todayButtonText: "Vandaag",
    startWithMonday: true,
 });
@@ -37,7 +40,7 @@ Localization.localize(c, "cx/widgets/Calendar", {
 // MonthPicker
 Localization.localize(c, "cx/widgets/MonthPicker", calendarErrorMessages);
 
-// In common for DateField and MonthField
+// In common for DateField, DateTimeField and MonthField
 const dateFieldErrorMessages = {
    ...calendarErrorMessages,
    inputErrorText: "Ongeldige datum.",
@@ -47,7 +50,10 @@ const dateFieldErrorMessages = {
 Localization.localize(c, "cx/widgets/MonthField", dateFieldErrorMessages);
 
 // DateField
-Localization.localize(c, "cx/widgets/DateField", dateFieldErrorMessages);
+Localization.localize(c, "cx/widgets/DateField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
+
+// DateTimeField
+Localization.localize(c, "cx/widgets/DateTimeField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
 
 // NumberField
 Localization.localize(c, "cx/widgets/NumberField", {
@@ -67,11 +73,12 @@ Localization.localize(c, "cx/widgets/TextField", {
 
 // UploadButton
 Localization.localize(c, "cx/widgets/UploadButton", {
-   validationErrorText: "Upload is bezig.",
+   uploadInProgressText: "Upload is bezig.",
 });
 
 // MsgBox
 Localization.localize(c, "cx/widgets/MsgBox", {
+   okText: "OK",
    yesText: "Ja",
    noText: "Nee",
 });

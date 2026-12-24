@@ -6,8 +6,7 @@ const c = "es-es";
 Localization.localize(c, "cx/widgets/Field", {
    requiredText: "Este campo es requerido.",
    validatingText: "La validación está en progreso...",
-   validationExceptionText:
-      "Algo salió mal durante la validación de entrada. Revise el registro para más detalles.",
+   validationExceptionText: "Algo salió mal durante la validación de entrada. Revise el registro para más detalles.",
 });
 
 // LookupField
@@ -21,15 +20,18 @@ Localization.localize(c, "cx/widgets/LookupField", {
 
 // In common for Calendar and MonthPicker
 const calendarErrorMessages = {
-   maxValueErrorText: "Seleccione {0: d} o antes.",
-   maxExclusiveErrorText: "Seleccione una fecha antes {0:d}.",
-   minValueErrorText: "Seleccione {0: d} o posterior",
-   minExclusiveErrorText: "Seleccione una fecha después de {0: d}.",
+   maxValueErrorText: "Seleccione {0:d} o antes.",
+   maxExclusiveErrorText: "Seleccione una fecha antes de {0:d}.",
+   minValueErrorText: "Seleccione {0:d} o posterior",
+   minExclusiveErrorText: "Seleccione una fecha después de {0:d}.",
 };
+
+const disabledDaysOfWeekErrorText = "El día de la semana seleccionado no está permitido.";
 
 // Calendar
 Localization.localize(c, "cx/widgets/Calendar", {
    ...calendarErrorMessages,
+   disabledDaysOfWeekErrorText,
    todayButtonText: "Hoy",
    startWithMonday: true,
 });
@@ -37,7 +39,7 @@ Localization.localize(c, "cx/widgets/Calendar", {
 // MonthPicker
 Localization.localize(c, "cx/widgets/MonthPicker", calendarErrorMessages);
 
-// In common for DateField and MonthField
+// In common for DateField, DateTimeField and MonthField
 const dateFieldErrorMessages = {
    ...calendarErrorMessages,
    inputErrorText: "Fecha introducida no es válida.",
@@ -47,7 +49,10 @@ const dateFieldErrorMessages = {
 Localization.localize(c, "cx/widgets/MonthField", dateFieldErrorMessages);
 
 // DateField
-Localization.localize(c, "cx/widgets/DateField", dateFieldErrorMessages);
+Localization.localize(c, "cx/widgets/DateField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
+
+// DateTimeField
+Localization.localize(c, "cx/widgets/DateTimeField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
 
 // NumberField
 Localization.localize(c, "cx/widgets/NumberField", {
@@ -67,11 +72,12 @@ Localization.localize(c, "cx/widgets/TextField", {
 
 // UploadButton
 Localization.localize(c, "cx/widgets/UploadButton", {
-   validationErrorText: "La carga está en progreso.",
+   uploadInProgressText: "La carga está en progreso.",
 });
 
 // MsgBox
 Localization.localize(c, "cx/widgets/MsgBox", {
+   okText: "Aceptar",
    yesText: "Sí",
    noText: "No",
 });

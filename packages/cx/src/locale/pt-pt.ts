@@ -6,8 +6,7 @@ const c = "pt-pt";
 Localization.localize(c, "cx/widgets/Field", {
    requiredText: "Este campo é obrigatório.",
    validatingText: "A validação está em andamento ...",
-   validationExceptionText:
-      "Algo deu errado durante a validação de entrada. Verifique o log para mais detalhes.",
+   validationExceptionText: "Algo deu errado durante a validação de entrada. Verifique o log para mais detalhes.",
 });
 
 // LookupField
@@ -27,9 +26,12 @@ const calendarErrorMessages = {
    minExclusiveErrorText: "Selecione uma data após {0:d}.",
 };
 
+const disabledDaysOfWeekErrorText = "O dia da semana selecionado não é permitido.";
+
 // Calendar
 Localization.localize(c, "cx/widgets/Calendar", {
    ...calendarErrorMessages,
+   disabledDaysOfWeekErrorText,
    todayButtonText: "Hoje",
    startWithMonday: false,
 });
@@ -37,7 +39,7 @@ Localization.localize(c, "cx/widgets/Calendar", {
 // MonthPicker
 Localization.localize(c, "cx/widgets/MonthPicker", calendarErrorMessages);
 
-// In common for DateField and MonthField
+// In common for DateField, DateTimeField and MonthField
 const dateFieldErrorMessages = {
    ...calendarErrorMessages,
    inputErrorText: "Data inválida inserida.",
@@ -47,7 +49,10 @@ const dateFieldErrorMessages = {
 Localization.localize(c, "cx/widgets/MonthField", dateFieldErrorMessages);
 
 // DateField
-Localization.localize(c, "cx/widgets/DateField", dateFieldErrorMessages);
+Localization.localize(c, "cx/widgets/DateField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
+
+// DateTimeField
+Localization.localize(c, "cx/widgets/DateTimeField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
 
 // NumberField
 Localization.localize(c, "cx/widgets/NumberField", {
@@ -67,11 +72,12 @@ Localization.localize(c, "cx/widgets/TextField", {
 
 // UploadButton
 Localization.localize(c, "cx/widgets/UploadButton", {
-   validationErrorText: "O upload está em andamento.",
+   uploadInProgressText: "O upload está em andamento.",
 });
 
 // MsgBox
 Localization.localize(c, "cx/widgets/MsgBox", {
+   okText: "OK",
    yesText: "Sim",
    noText: "Não",
 });
