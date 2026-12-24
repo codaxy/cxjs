@@ -6,8 +6,7 @@ const c = "sr-latn-ba";
 Localization.localize(c, "cx/widgets/Field", {
    requiredText: "Ovo polje je obavezno.",
    validatingText: "Validacija je u toku...",
-   validationExceptionText:
-      "Došlo je do problema prilikom validacije podataka. Provjerite log za više detalja.",
+   validationExceptionText: "Došlo je do problema prilikom validacije podataka. Provjerite log za više detalja.",
 });
 
 // LookupField
@@ -27,9 +26,12 @@ const calendarErrorMessages = {
    minExclusiveErrorText: "Izabrani datum bi trebao biti kasniji od {0:d}",
 };
 
+const disabledDaysOfWeekErrorText = "Izabrani dan u sedmici nije dozvoljen.";
+
 // Calendar
 Localization.localize(c, "cx/widgets/Calendar", {
    ...calendarErrorMessages,
+   disabledDaysOfWeekErrorText,
    todayButtonText: "Danas",
    startWithMonday: true,
 });
@@ -37,7 +39,7 @@ Localization.localize(c, "cx/widgets/Calendar", {
 // MonthPicker
 Localization.localize(c, "cx/widgets/MonthPicker", calendarErrorMessages);
 
-// In common for DateField and MonthField
+// In common for DateField, DateTimeField and MonthField
 const dateFieldErrorMessages = {
    ...calendarErrorMessages,
    inputErrorText: "Neispravan datum.",
@@ -47,7 +49,10 @@ const dateFieldErrorMessages = {
 Localization.localize(c, "cx/widgets/MonthField", dateFieldErrorMessages);
 
 // DateField
-Localization.localize(c, "cx/widgets/DateField", dateFieldErrorMessages);
+Localization.localize(c, "cx/widgets/DateField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
+
+// DateTimeField
+Localization.localize(c, "cx/widgets/DateTimeField", { ...dateFieldErrorMessages, disabledDaysOfWeekErrorText });
 
 // NumberField
 Localization.localize(c, "cx/widgets/NumberField", {
@@ -67,11 +72,12 @@ Localization.localize(c, "cx/widgets/TextField", {
 
 // UploadButton
 Localization.localize(c, "cx/widgets/UploadButton", {
-   validationErrorText: "Otpremanje je u toku.",
+   uploadInProgressText: "Otpremanje je u toku.",
 });
 
 // MsgBox
 Localization.localize(c, "cx/widgets/MsgBox", {
+   okText: "U redu",
    yesText: "Da",
    noText: "Ne",
 });
