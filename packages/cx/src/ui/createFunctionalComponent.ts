@@ -1,10 +1,6 @@
 import { flattenProps } from "../ui/flattenProps";
-import { isAccessorChain } from "../data/createAccessorModelProxy";
 import { createComponentFactory, isComponentFactory } from "../util/Component";
-import { Console } from "../util/Console";
 import { isDefined } from "../util/isDefined";
-import { isFunction } from "../util/isFunction";
-import { isString } from "../util/isString";
 import { ChildNode } from "./Container";
 import { PureContainerBase, PureContainerConfig } from "./PureContainer";
 import { UseParentLayout } from "./layout/UseParentLayout";
@@ -47,49 +43,40 @@ class FunctionalComponent extends PureContainerBase<FunctionalComponentConfig> {
    }
 }
 
-function isLayout(layout: any): boolean {
-   if (isAccessorChain(layout)) return false;
-   if (isFunction(layout)) return !!(layout as any).isComponentType || isComponentFactory(layout);
-   if (isString(layout)) {
-      // layouts can be given by alias
-      try {
-         PureContainerBase.create(layout);
-         return true;
-      } catch {
-         return false;
-      }
-   }
-   return !!(layout.isComponent || layout.type || layout.$type);
-}
-
 /** Brand type to mark CxJS functional components */
 export interface CxFunctionalComponent<Props = any> {
    (props: Props & PureContainerConfig): any;
    __cxFunctionalComponent: true;
 }
 
+// Properties handled by the framework, which are not passed to functional components
+type ReservedProp = "visible" | "if" | "controller" | "layout" | "outerLayout" | "putInto" | "contentFor";
+
+// Reserved properties declared in Props, except in untyped props
+type DeclaredReservedProp<Props> = string extends keyof Props ? never : Extract<keyof Props, ReservedProp>;
+
+// Resolves to Factory, or to an error message if Props declare a reserved property
+type RejectReservedProps<Props, Factory> = [DeclaredReservedProp<Props>] extends [never]
+   ? Factory
+   : `Property "${DeclaredReservedProp<Props>}" is reserved by the framework. Please use a different name.`;
+
 // Overload 1: Preserves generic factory types (e.g. <T>(props: Props<T>) => ...)
 export function createFunctionalComponent<F extends (props: any) => ChildNode | ChildNode[]>(
-   factory: F,
+   factory: RejectReservedProps<Parameters<F>[0], F>,
 ): F & { __cxFunctionalComponent: true };
 
 // Overload 2: Explicit Props type parameter (e.g. createFunctionalComponent<MyProps>(fn))
 export function createFunctionalComponent<Props>(
-   factory: (props: Props) => ChildNode | ChildNode[],
+   factory: RejectReservedProps<Props, (props: Props) => ChildNode | ChildNode[]>,
 ): CxFunctionalComponent<Props>;
 
-export function createFunctionalComponent(factory: (props: any) => ChildNode | ChildNode[]): any {
+export function createFunctionalComponent(
+   factory: (props: any) => ChildNode | ChildNode[],
+): any {
    if (isComponentFactory(factory)) return factory as any;
 
    return createComponentFactory(factory, (props: any = {}) => {
       let innerProps = flattenProps(props);
-
-      if (process.env.NODE_ENV !== "production" && innerProps.layout && !isLayout(innerProps.layout))
-         Console.warn(
-            `The "layout" property of ${factory.name || "a functional component"} is not a valid layout. ` +
-               "This property is reserved for inner layouts and it is not passed to the component. Please use a different name.",
-         );
-
       delete innerProps.visible;
       delete innerProps.if;
       delete innerProps.controller;

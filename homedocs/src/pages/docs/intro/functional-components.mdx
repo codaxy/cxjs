@@ -50,7 +50,7 @@ The `vertical` prop changes the layout at render time.
 
 ## Reserved Properties
 
-These properties are handled by the framework and should not be used inside the function body:
+These properties are handled by the framework and are not passed to the function:
 
 | Property      | Type         | Description                                                                              |
 | ------------- | ------------ | ---------------------------------------------------------------------------------------- |
@@ -60,4 +60,4 @@ These properties are handled by the framework and should not be used inside the 
 | `outerLayout` | `Layout`     | Outer layout that wraps the component.                                                   |
 | `putInto`     | `string`     | Content placeholder name for outer layouts. Alias: `contentFor`.                         |
 
-In development, a warning is shown in the console if `layout` is not a valid layout, e.g. `<Dashboard layout="compact" />`. Use a different name for such properties.
+All functional components accept these properties, so they do not need to be declared. In TypeScript, declaring any of them in the props of a component is an error. Use a different name, e.g. `variant` instead of `layout`.
