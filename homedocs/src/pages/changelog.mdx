@@ -4,6 +4,14 @@ title: Changelog
 description: Version history and release notes
 ---
 
+## cx\@26.12.3
+
+**Changes**
+
+- TypeScript now reports an error if a functional component declares a property which is handled by the framework and not passed to the component: `visible`, `if`, `controller`, `layout`, `outerLayout`, `putInto` or `contentFor`. All functional components accept these properties, so they do not need to be declared. This replaces the console warning about invalid layouts added in 26.12.2. See [Breaking Changes](/docs/intro/breaking-changes) ([#1406](https://github.com/codaxy/cxjs/pull/1406))
+
+---
+
 ## cx\@26.12.2
 
 **Features**
