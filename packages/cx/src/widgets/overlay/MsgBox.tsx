@@ -7,7 +7,10 @@ import { isString } from "../../util/isString";
 import { Instance } from "../../ui/Instance";
 
 /** Configuration of a message box button, e.g. `{ mod: "primary", icon: "check" }`. */
-export type MsgBoxButtonConfig = Omit<ButtonConfig, "onClick">;
+export type MsgBoxButtonConfig = Omit<
+  ButtonConfig,
+  "onClick" | "children" | "items"
+>;
 
 export interface MsgBoxOptions {
   message?: string;
@@ -67,13 +70,6 @@ export class MsgBox {
         resolve();
       };
 
-      let okButton = getButtonConfig(
-        MsgBox.prototype.okText,
-        MsgBox.prototype.okButton,
-        opts.okButton,
-        { text: opts.okText },
-      );
-
       let w: Window = Window.create(
         <cx>
           <Window
@@ -94,7 +90,14 @@ export class MsgBox {
               direction={MsgBox.prototype.footerDirection}
               justify={MsgBox.prototype.footerJustify}
             >
-              <Button {...okButton} onClick={callback} />
+              <Button
+                text={MsgBox.prototype.okText}
+                mod={MsgBox.prototype.buttonMod}
+                {...MsgBox.prototype.okButton}
+                {...opts.okButton}
+                {...(opts.okText && { text: opts.okText })}
+                onClick={callback}
+              />
             </FlexRow>
           </Window>
         </cx>,
@@ -119,21 +122,6 @@ export class MsgBox {
         if (option == "yes") resolve(option);
         else resolve(option);
       };
-
-      let yesButton = getButtonConfig(
-        MsgBox.prototype.yesText,
-        MsgBox.prototype.yesButton,
-        opts.yesButton,
-        { text: opts.yesText, mod: opts.yesButtonMod },
-      );
-
-      let noButton = getButtonConfig(
-        MsgBox.prototype.noText,
-        MsgBox.prototype.noButton,
-        opts.noButton,
-        { text: opts.noText, mod: opts.noButtonMod },
-      );
-
       let w: Window = Window.create(
         <cx>
           <Window
@@ -155,8 +143,24 @@ export class MsgBox {
               justify={MsgBox.prototype.footerJustify}
               hspacing="small"
             >
-              <Button {...yesButton} onClick={callback("yes")} />
-              <Button {...noButton} onClick={callback("no")} />
+              <Button
+                text={MsgBox.prototype.yesText}
+                mod={MsgBox.prototype.buttonMod}
+                {...MsgBox.prototype.yesButton}
+                {...opts.yesButton}
+                {...(opts.yesText && { text: opts.yesText })}
+                {...(opts.yesButtonMod && { mod: opts.yesButtonMod })}
+                onClick={callback("yes")}
+              />
+              <Button
+                text={MsgBox.prototype.noText}
+                mod={MsgBox.prototype.buttonMod}
+                {...MsgBox.prototype.noButton}
+                {...opts.noButton}
+                {...(opts.noText && { text: opts.noText })}
+                {...(opts.noButtonMod && { mod: opts.noButtonMod })}
+                onClick={callback("no")}
+              />
             </FlexRow>
           </Window>
         </cx>,
@@ -174,26 +178,6 @@ MsgBox.prototype.okText = "OK";
 MsgBox.prototype.yesText = "Yes";
 MsgBox.prototype.noText = "No";
 Localization.registerPrototype("cx/widgets/MsgBox", MsgBox);
-
-// Each source overrides the previous ones: the default text and `buttonMod`,
-// the button config set on the prototype, the button config passed in the
-// options, and the shorthands of the options, e.g. `yesText`, `yesButtonMod`.
-function getButtonConfig(
-  defaultText: string | undefined,
-  prototypeConfig: MsgBoxButtonConfig | undefined,
-  config: MsgBoxButtonConfig | undefined,
-  shorthands: { text?: string; mod?: string },
-): MsgBoxButtonConfig {
-  let result: MsgBoxButtonConfig = {
-    text: defaultText,
-    mod: MsgBox.prototype.buttonMod,
-    ...prototypeConfig,
-    ...config,
-  };
-  if (shorthands.text) result.text = shorthands.text;
-  if (shorthands.mod) result.mod = shorthands.mod;
-  return result;
-}
 
 export function enableMsgBoxAlerts(): void {
   registerAlertImpl({
