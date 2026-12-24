@@ -35,6 +35,18 @@ export interface SliderConfig extends FieldConfig {
    /** Maximum allowed value. Default is `100`. */
    maxValue?: NumberProp;
 
+   /**
+    * Minimum distance between the `from` and `to` values of a range slider, e.g. to keep the handles from overlapping.
+    * A handle moved closer to the other one pushes it along. Default is `0`.
+    */
+   minDistance?: NumberProp;
+
+   /**
+    * Maximum distance between the `from` and `to` values of a range slider, i.e. the widest range that can be selected.
+    * A handle moved away from the other one pulls it along.
+    */
+   maxDistance?: NumberProp;
+
    /** Style object to be applied on the selected axis range. */
    rangeStyle?: StyleProp;
 
@@ -87,6 +99,8 @@ export class Slider extends Field<SliderConfig, FieldInstance<Slider>> {
    declare max?: number;
    declare minValue: number;
    declare maxValue: number;
+   declare minDistance: number;
+   declare maxDistance?: number;
    declare value?: number;
    declare vertical: boolean;
    declare invert: boolean;
@@ -108,6 +122,8 @@ export class Slider extends Field<SliderConfig, FieldInstance<Slider>> {
             step: undefined,
             minValue: undefined,
             maxValue: undefined,
+            minDistance: undefined,
+            maxDistance: undefined,
             increment: undefined,
             incrementPercentage: undefined,
             wheel: undefined,
@@ -170,6 +186,7 @@ export class Slider extends Field<SliderConfig, FieldInstance<Slider>> {
 Slider.prototype.baseClass = "slider";
 Slider.prototype.minValue = 0;
 Slider.prototype.maxValue = 100;
+Slider.prototype.minDistance = 0;
 Slider.prototype.vertical = false;
 Slider.prototype.incrementPercentage = 0.01;
 Slider.prototype.wheel = false;
@@ -365,17 +382,7 @@ class SliderComponent extends VDOM.Component<SliderComponentProps, SliderCompone
          e,
          (e) => {
             let { value } = this.getValues(e, widget.vertical ? dy : dx);
-            if (handle === "from") {
-               if (instance.set("from", value)) this.setState({ from: value });
-               if (value > this.state.to) {
-                  if (instance.set("to", value)) this.setState({ to: value });
-               }
-            } else if (handle === "to") {
-               if (instance.set("to", value)) this.setState({ to: value });
-               if (value < this.state.from) {
-                  if (instance.set("from", value)) this.setState({ from: value });
-               }
-            }
+            this.moveHandle(handle, value);
             tooltipMouseMove(e, instance, tooltip, { tooltipName, target: handleEl });
          },
          (e: any) => {
@@ -418,21 +425,50 @@ class SliderComponent extends VDOM.Component<SliderComponentProps, SliderCompone
       };
    }
 
+   // Moves the handle to the value. In a range slider, the other handle is pushed or pulled along to keep the
+   // distance between the handles within minDistance and maxDistance. If the other handle would leave the slider,
+   // the moved handle stops instead.
+   moveHandle(handle: "from" | "to", value: number, options?: { immediate?: boolean }): void {
+      let { instance } = this.props;
+      let { data, widget } = instance;
+      let { minValue, maxValue } = data;
+
+      // a value cleared from the store counts as minValue
+      let from = this.state.from ?? minValue;
+      let to = this.state.to ?? minValue;
+
+      if (handle === "from") from = value;
+      else to = value;
+
+      if (widget.showFrom && widget.showTo) {
+         let minDistance = Math.min(Math.max(data.minDistance || 0, 0), maxValue - minValue);
+         let maxDistance = data.maxDistance ?? Infinity;
+         if (handle === "from") {
+            from = Math.min(from, maxValue - minDistance);
+            to = Math.max(Math.min(to, from + maxDistance), from + minDistance);
+         } else {
+            to = Math.max(to, minValue + minDistance);
+            from = Math.min(Math.max(from, to - maxDistance), to - minDistance);
+         }
+      }
+
+      // The state may be behind the store if the handle is moved again before the slider is rendered, so the moved
+      // value is always written.
+      if ((handle === "from" || from !== this.state.from) && instance.set("from", from, options))
+         this.setState({ from });
+      if ((handle === "to" || to !== this.state.to) && instance.set("to", to, options)) this.setState({ to });
+   }
+
    onClick(e: React.MouseEvent): void {
       let { instance } = this.props;
       let { data, widget } = instance;
       if (!data.disabled && !data.readOnly) {
+         let { from, to } = this.state;
          let { value } = this.getValues(e);
-         this.props.instance.set("value", value, { immediate: true });
 
-         if (widget.showFrom) {
-            this.setState({ from: value });
-            this.props.instance.set("from", value, { immediate: true });
-         }
-         if (widget.showTo) {
-            this.setState({ to: value });
-            this.props.instance.set("to", value, { immediate: true });
-         }
+         // in a range slider, the handle closer to the click is moved
+         let moveFrom = widget.showFrom && (!widget.showTo || value - from < to - value);
+         this.moveHandle(moveFrom ? "from" : "to", value, { immediate: true });
       }
    }
 

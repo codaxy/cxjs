@@ -10,6 +10,8 @@ import OnThisPage from "../../../components/OnThisPage.astro";
 
 import SliderExample from "../../../examples/forms/SliderExample.tsx";
 import SliderExampleCode from "../../../examples/forms/SliderExample.tsx?raw";
+import SliderDistanceExample from "../../../examples/forms/SliderDistanceExample.tsx";
+import SliderDistanceExampleCode from "../../../examples/forms/SliderDistanceExample.tsx?raw";
 
 # Slider
 
@@ -23,18 +25,28 @@ The `Slider` widget allows selecting numerical values by dragging the slider han
   <SliderExample client:load />
 </CodeExample>
 
+## Handle Distance
+
+In a range slider, `minDistance` keeps the handles apart, e.g. so that they do not overlap, and `maxDistance` limits how wide the selected range can get. A handle that is moved too close to the other one pushes it along, and a handle that is moved too far away pulls it along. If the other handle would leave the slider, the moved handle stops. Clicking the axis moves the handle closer to the click.
+
+<CodeExample code={SliderDistanceExampleCode}>
+  <SliderDistanceExample client:load />
+</CodeExample>
+
 ## Configuration
 
 ### Value Properties
 
-| Property   | Type     | Default | Description                              |
-| ---------- | -------- | ------- | ---------------------------------------- |
-| `value`    | `number` |         | Single value (alias for `to`)            |
-| `from`     | `number` |         | Low value for range slider               |
-| `to`       | `number` |         | High value for range slider              |
-| `minValue` | `number` | `0`     | Minimum allowed value                    |
-| `maxValue` | `number` | `100`   | Maximum allowed value                    |
-| `step`     | `number` |         | Rounding step for discrete values        |
+| Property      | Type     | Default | Description                              |
+| ------------- | -------- | ------- | ---------------------------------------- |
+| `value`       | `number` |         | Single value (alias for `to`)            |
+| `from`        | `number` |         | Low value for range slider               |
+| `to`          | `number` |         | High value for range slider              |
+| `minValue`    | `number` | `0`     | Minimum allowed value                    |
+| `maxValue`    | `number` | `100`   | Maximum allowed value                    |
+| `step`        | `number` |         | Rounding step for discrete values        |
+| `minDistance` | `number` | `0`     | Minimum distance between `from` and `to` |
+| `maxDistance` | `number` |         | Maximum distance between `from` and `to` |
 
 ### Behavior
 
