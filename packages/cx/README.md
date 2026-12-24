@@ -27,13 +27,13 @@ Cx widgets use React to render and update the DOM.
 ## Demo Applications
 
 <a href="https://cxjs.io/starter">
-    <img src="https://raw.githubusercontent.com/codaxy/cx/master/misc/screenshots/starter/analytics.png" alt="Cx Starter Kit" height="200px" />
+    <img src="https://raw.githubusercontent.com/codaxy/cxjs/master/legacy/misc/screenshots/starter/analytics.png" alt="Cx Starter Kit" height="200px" />
 </a>
 <a href="https://codaxy.github.io/state-of-js-2016-explorer/">
-    <img src="https://raw.githubusercontent.com/codaxy/cx/master/misc/screenshots/sofjs2016/StateOfJs.png" alt="State of JS 2016 Explorer" height="200px" />
+    <img src="https://raw.githubusercontent.com/codaxy/cxjs/master/legacy/misc/screenshots/sofjs2016/StateOfJs.png" alt="State of JS 2016 Explorer" height="200px" />
 </a>
 <a href="https://mstijak.github.io/tdo/">
-    <img src="https://raw.githubusercontent.com/codaxy/cx/master/misc/screenshots/tdo/tdo.png" alt="Tdo" height="200px" />
+    <img src="https://raw.githubusercontent.com/codaxy/cxjs/master/legacy/misc/screenshots/tdo/tdo.png" alt="Tdo" height="200px" />
 </a>
 
 ### Installation
