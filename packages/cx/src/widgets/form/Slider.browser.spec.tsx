@@ -79,6 +79,7 @@ describe("Slider value binding initialization", () => {
 interface RangeModel {
    from: number;
    to: number;
+   distance?: number;
    value: number;
 }
 
@@ -179,5 +180,58 @@ describe("Slider range", () => {
       let screen = await render(<Slider value={m.value} step={1} minDistance={10} />, { store });
       await dragHandle(screen, 50, 5);
       assert.equal(store.get(m.value), 5);
+   });
+
+   it("treats a value cleared from the store as the start of the slider", async () => {
+      let store = new Store({ data: { from: 20, to: 40 } });
+      let screen = await render(<Slider from={m.from} to={m.to} step={1} />, { store });
+
+      await settle(() => store.delete(m.to));
+      await dragHandle(screen, 20, 60);
+      assert.deepEqual(range(store), [60, 60]);
+
+      await settle(() => {
+         store.delete(m.from);
+         store.delete(m.to);
+      });
+      await clickAxis(screen, 30);
+      assert.deepEqual(range(store), [0, 30]);
+   });
+
+   it("keeps the last position when a handle is moved back before the slider is rendered", async () => {
+      let store = new Store({ data: { from: 20, to: 40 } });
+      let screen = await render(<Slider from={m.from} to={m.to} step={1} />, { store });
+      let { x, y } = axis(screen);
+      let handle = screen.container.querySelector(".cxe-slider-handle")!;
+      let fire = (target: EventTarget, type: string, value: number) =>
+         target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x(value), clientY: y }));
+
+      // userEvent and commands.mouse let the slider render between the moves
+      fire(handle, "mousedown", 20);
+      fire(document, "mousemove", 30);
+      fire(document, "mousemove", 20);
+      fire(document, "mouseup", 20);
+      assert.deepEqual(range(store), [20, 40]);
+   });
+
+   it("ignores bound distances without a value", async () => {
+      let store = new Store({ data: { from: 20, to: 40 } });
+      let screen = await render(
+         <Slider from={m.from} to={m.to} step={1} minDistance={m.distance} maxDistance={m.distance} />,
+         { store },
+      );
+      await dragHandle(screen, 20, 60);
+      assert.deepEqual(range(store), [60, 60]);
+   });
+
+   it("moves the handle of a slider with a single handle to the click", async () => {
+      let store = new Store({ data: { value: 50, from: 50 } });
+      let screen = await render(<Slider value={m.value} step={1} />, { store });
+      await clickAxis(screen, 80);
+      assert.equal(store.get(m.value), 80);
+
+      screen = await render(<Slider from={m.from} step={1} />, { store });
+      await clickAxis(screen, 30);
+      assert.equal(store.get(m.from), 30);
    });
 });
