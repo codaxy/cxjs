@@ -768,11 +768,15 @@ export class Grid<T = unknown> extends ContainerBase<GridConfig<T>, GridInstance
                   onDblClick: () => {
                      let table = gridEl.querySelector("table")!;
                      let parentEl = table.parentElement!;
+                     // without rows, there is only the header to measure
+                     let ignoreHeader =
+                        (hdwidget.ignoreHeaderWidthOnAutoResize || header.widget.ignoreHeaderWidthOnAutoResize) &&
+                        table.querySelector("." + CSS.element(baseClass, "data")) != null;
                      let tableClone: HTMLTableElement = table.cloneNode(true) as HTMLTableElement;
                      tableClone.childNodes.forEach((tbody: any) => {
                         tbody.childNodes.forEach((tr: any) => {
                            tr.childNodes.forEach((td: any, index: number) => {
-                              if (index == colIndex) {
+                              if (index == colIndex && !(ignoreHeader && td.tagName == "TH")) {
                                  td.style.maxWidth = null;
                                  td.style.minWidth = null;
                                  td.style.width = "auto";

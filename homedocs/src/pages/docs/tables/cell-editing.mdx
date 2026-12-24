@@ -66,6 +66,20 @@ onCellEdited={(change, record) => {
 }}
 ```
 
+## onCellKeyDown Callback
+
+Use the `onCellKeyDown` callback to handle keys while a cell has the cursor, e.g. to clear the cell with the `Delete` key. Return `false` to prevent the default behavior of the grid:
+
+```tsx
+onCellKeyDown={(e, instance, { cellIndex, record }) => {
+  // record is the instance of the row, so record.store gives access to its data
+  if (e.key === "Delete" && cellIndex === 0) {
+    record.store.delete(m.$record.name);
+    return false;
+  }
+}}
+```
+
 ## Configuration
 
 | Property | Type | Description |
@@ -73,6 +87,7 @@ onCellEdited={(change, record) => {
 | `cellEditable` | `boolean` | Enable cell editing mode. |
 | `lockColumnWidths` | `boolean` | Prevent column widths from changing when editing starts. |
 | `onCellEdited` | `function` | Callback when a cell value changes. |
+| `onCellKeyDown` | `function` | Callback on key down while a cell has the cursor. Return `false` to prevent the default behavior. |
 | `editor` | `Widget` | Column property specifying the editor widget. |
 | `editable` | `boolean` | Column property to disable editing for specific columns. |
 

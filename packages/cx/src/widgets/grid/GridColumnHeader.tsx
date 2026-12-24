@@ -67,6 +67,7 @@ export class GridColumnHeader extends Widget<GridColumnHeaderConfig> {
    declare field?: string;
    declare sortable?: boolean;
    declare resizable?: boolean;
+   declare ignoreHeaderWidthOnAutoResize?: boolean;
    declare draggable?: boolean;
    declare header?: any;
    declare header1?: any;
@@ -187,6 +188,7 @@ export interface GridColumnHeaderCellConfig extends PureContainerConfig {
    width?: NumberProp;
    defaultWidth?: NumberProp;
    resizable?: BooleanProp;
+   ignoreHeaderWidthOnAutoResize?: boolean;
    fixed?: BooleanProp;
    draggable?: BooleanProp;
    tool?: any;
@@ -200,6 +202,7 @@ export class GridColumnHeaderCell extends PureContainerBase<GridColumnHeaderCell
    declare width?: any;
    declare defaultWidth?: any;
    declare resizable?: any;
+   declare ignoreHeaderWidthOnAutoResize?: boolean;
    declare fixed?: any;
    declare draggable?: any;
    declare tool?: any;

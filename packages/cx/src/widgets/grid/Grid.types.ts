@@ -156,6 +156,8 @@ export interface GridColumnHeaderConfig {
    defaultWidth?: NumberProp;
    width?: NumberProp;
    resizable?: boolean;
+   /** Set to `true` to leave the header out when the column is fitted to its content by double-clicking the resizer. */
+   ignoreHeaderWidthOnAutoResize?: boolean;
 }
 
 export interface GridColumnFooterConfig {
@@ -225,6 +227,8 @@ export interface GridColumnConfig {
    defaultWidth?: NumberProp;
    width?: NumberProp;
    resizable?: boolean;
+   /** Set to `true` to leave the header out when the column is fitted to its content by double-clicking the resizer. */
+   ignoreHeaderWidthOnAutoResize?: boolean;
    comparer?: (a: any, b: any) => number;
 
    /** Options for data sorting. See: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Collator */
@@ -426,6 +430,9 @@ export interface GridConfig<T = any> extends StyledContainerConfig {
    /** Callback function to be executed on key down. Accepts instance of the currently focused record as the second argument. */
    onRowKeyDown?: string | ((e: React.SyntheticEvent<any>, instance: Instance) => void);
 
+   /** Callback function to be executed on key down while a cell has the cursor. Available only if `cellEditable` is set. Return false from the callback to prevent the default behavior. */
+   onCellKeyDown?: string | ((e: React.KeyboardEvent<any>, instance: Instance, cell: GridCellKeyDownInfo) => any);
+
    /** Callback function to be executed when a row is clicked. */
    onRowClick?: string | ((e: React.SyntheticEvent<any>, instance: Instance) => void);
 
@@ -504,6 +511,13 @@ export interface GridConfig<T = any> extends StyledContainerConfig {
 export interface GridCellInfo {
    column: any;
    field: string;
+}
+
+export interface GridCellKeyDownInfo {
+   /** Index of the column that has the cursor. */
+   cellIndex: number;
+   /** Instance of the row that has the cursor. */
+   record: Instance;
 }
 
 export interface GridCellBeforeEditInfo extends GridCellInfo {
