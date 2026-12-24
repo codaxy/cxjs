@@ -4,6 +4,30 @@ title: Changelog
 description: Version history and release notes
 ---
 
+## cx\@26.12.2
+
+**Features**
+
+- A range `Slider`, with both `from` and `to`, accepts `minDistance` and `maxDistance`, which keep the distance between the handles within limits. A handle moved too close to the other one pushes it along, and a handle moved too far away pulls it along. See [Slider](/docs/forms/slider) ([#1378](https://github.com/codaxy/cxjs/pull/1378))
+- `MsgBox.alert` and `MsgBox.yesNo` accept `okButton`, `yesButton` and `noButton`, which configure the buttons with `Button` properties such as `mod` and `icon`, and `className` for the window. The button configs can also be set on `MsgBox.prototype` for the whole application, and the default text of the OK button is now `MsgBox.prototype.okText`, so it can be localized. See [MsgBox](/docs/layout/msgbox) ([#1377](https://github.com/codaxy/cxjs/pull/1377))
+- New locales: `bg-bg`, `cs-cz`, `da-dk`, `el-gr`, `fi-fi`, `hr-hr`, `hu-hu`, `it-it`, `nb-no`, `pl-pl`, `ro-ro`, `ru-ru`, `sk-sk`, `sl-si`, `sv-se`, `tr-tr` and `uk-ua`. See [Localization](/docs/concepts/localization) ([#1405](https://github.com/codaxy/cxjs/pull/1405))
+- `KeySelection` accepts a `Ref` as `bind` or `selection`, e.g. `bind: store.ref(m.selection)`. An accessor chain given as `selection`, which had no effect before, works as well ([#1403](https://github.com/codaxy/cxjs/pull/1403))
+- Grid columns accept `ignoreHeaderWidthOnAutoResize`, which leaves the header out when the column is fitted to its content by double-clicking the resizer, e.g. for long headers that can wrap ([#1404](https://github.com/codaxy/cxjs/pull/1404))
+- `onCellKeyDown` is now included in the types and the documentation of `Grid`. It is called on key down while a cell has the cursor in grids with `cellEditable`, e.g. to handle the `Delete` key. See [Cell Editing](/docs/tables/cell-editing) ([#1404](https://github.com/codaxy/cxjs/pull/1404))
+- In development, functional components warn in the console if `layout`, which is reserved for inner layouts, is not a valid layout ([#1402](https://github.com/codaxy/cxjs/pull/1402))
+
+**Changes**
+
+- Clicking the axis of a range `Slider` now moves the handle closer to the click. Previously it moved both handles to the clicked value ([#1378](https://github.com/codaxy/cxjs/pull/1378))
+
+**Fixes**
+
+- Without digits, the `s` format flag now uses exactly 3 significant digits, so `n;s` is the same as `n;3;s` and `n;cs` formats `1000000` as `1.00M` instead of `1M`. Use `n;;3;s` or `n;;3;cs` to leave out trailing zeros ([#1400](https://github.com/codaxy/cxjs/pull/1400))
+- The inner radius `r0` of a `PieSlice` is now limited to its outer radius `r`; slices with a larger `r0` were rendered incorrectly ([#1401](https://github.com/codaxy/cxjs/pull/1401))
+- The `UploadButton` message shown during upload, `DateTimeField` messages and the message for disabled days of week are now translated in all locales, and dates in the Spanish and Dutch messages of date fields and calendars are formatted ([#1405](https://github.com/codaxy/cxjs/pull/1405))
+
+---
+
 ## cx\@26.12.1
 
 **Features**
