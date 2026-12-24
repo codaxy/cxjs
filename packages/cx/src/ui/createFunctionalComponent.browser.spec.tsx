@@ -123,6 +123,32 @@ describe("createFunctionalComponent type safety", () => {
   });
 });
 
+describe("createFunctionalComponent reserved properties", () => {
+  interface DashboardProps {
+    title: string;
+    layout?: "compact" | "wide";
+  }
+
+  it("rejects components that declare them", () => {
+    // @ts-expect-error - layout is reserved
+    createFunctionalComponent((props: DashboardProps) => null);
+
+    // @ts-expect-error - layout is reserved
+    createFunctionalComponent<DashboardProps>((props) => null);
+
+    // @ts-expect-error - visible is reserved
+    createFunctionalComponent(<T,>(props: { items: T[]; visible?: boolean }) => null);
+  });
+
+  it("accepts other, optional, untyped and missing props", () => {
+    createFunctionalComponent((props: { title: string }) => null);
+    createFunctionalComponent<{ title?: string }>((props) => null);
+    createFunctionalComponent((props: any) => null);
+    createFunctionalComponent(({ ...props }) => null);
+    createFunctionalComponent(() => null);
+  });
+});
+
 describe("createFunctionalComponent", () => {
   it("allows spread", async () => {
     const SuperDiv = createFunctionalComponent(({ ...props }) => {
