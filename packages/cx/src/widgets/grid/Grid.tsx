@@ -770,7 +770,7 @@ export class Grid<T = unknown> extends ContainerBase<GridConfig<T>, GridInstance
                      let parentEl = table.parentElement!;
                      // without rows, there is only the header to measure
                      let ignoreHeader =
-                        (hdwidget.ignoreHeaderWidth || header.widget.ignoreHeaderWidth) &&
+                        (hdwidget.ignoreHeaderWidthOnAutoResize || header.widget.ignoreHeaderWidthOnAutoResize) &&
                         table.querySelector("." + CSS.element(baseClass, "data")) != null;
                      let tableClone: HTMLTableElement = table.cloneNode(true) as HTMLTableElement;
                      tableClone.childNodes.forEach((tbody: any) => {

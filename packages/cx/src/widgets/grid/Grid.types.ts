@@ -157,7 +157,7 @@ export interface GridColumnHeaderConfig {
    width?: NumberProp;
    resizable?: boolean;
    /** Set to `true` to leave the header out when the column is fitted to its content by double-clicking the resizer. */
-   ignoreHeaderWidth?: boolean;
+   ignoreHeaderWidthOnAutoResize?: boolean;
 }
 
 export interface GridColumnFooterConfig {
@@ -228,7 +228,7 @@ export interface GridColumnConfig {
    width?: NumberProp;
    resizable?: boolean;
    /** Set to `true` to leave the header out when the column is fitted to its content by double-clicking the resizer. */
-   ignoreHeaderWidth?: boolean;
+   ignoreHeaderWidthOnAutoResize?: boolean;
    comparer?: (a: any, b: any) => number;
 
    /** Options for data sorting. See: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Collator */

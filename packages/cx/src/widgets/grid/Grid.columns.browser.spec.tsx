@@ -238,12 +238,12 @@ describe("Grid column resizing", () => {
       return width(headerCell(screen, "A long city header"));
    }
 
-   it("leaves the header out on double click if ignoreHeaderWidth is set", async () => {
+   it("leaves the header out on double click if ignoreHeaderWidthOnAutoResize is set", async () => {
       let withHeader = await fitColumn({});
-      let onColumn = await fitColumn({ ignoreHeaderWidth: true });
+      let onColumn = await fitColumn({ ignoreHeaderWidthOnAutoResize: true });
       let onHeader = await fitColumn({
          resizable: false,
-         header: { text: "A long city header", resizable: true, ignoreHeaderWidth: true },
+         header: { text: "A long city header", resizable: true, ignoreHeaderWidthOnAutoResize: true },
       });
 
       assert.ok(onColumn < withHeader, `without header ${onColumn}, with header ${withHeader}`);
@@ -251,9 +251,9 @@ describe("Grid column resizing", () => {
       assert.equal(onHeader, onColumn);
    });
 
-   it("fits the column to the header if there are no rows, even with ignoreHeaderWidth", async () => {
+   it("fits the column to the header if there are no rows, even with ignoreHeaderWidthOnAutoResize", async () => {
       let withHeader = await fitColumn({}, { records: [] });
-      assert.equal(await fitColumn({ ignoreHeaderWidth: true }, { records: [] }), withHeader);
+      assert.equal(await fitColumn({ ignoreHeaderWidthOnAutoResize: true }, { records: [] }), withHeader);
    });
 });
 
