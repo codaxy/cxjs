@@ -35,6 +35,8 @@ export default defineConfig({
   experimental: {
     clientPrerender: true,
   },
+  // the default, "jsx", removes the spaces between inline elements on separate lines
+  compressHTML: true,
   markdown: {
     shikiConfig: {
       theme: "github-dark-dimmed",
@@ -42,28 +44,21 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
-    esbuild: {
-      loader: "tsx",
-      jsx: "automatic",
-      jsxImportSource: "cx",
+    oxc: {
+      jsx: {
+        runtime: "automatic",
+        importSource: "cx",
+      },
     },
-    ssr: {},
     css: {
       preprocessorOptions: {
         scss: {
-          api: "modern-compiler",
           silenceDeprecations: [
-            "legacy-js-api",
             "import",
             "global-builtin",
             "slash-div",
           ],
         },
-      },
-    },
-    build: {
-      rollupOptions: {
-        output: { manualChunks: undefined },
       },
     },
   },

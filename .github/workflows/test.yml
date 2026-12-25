@@ -30,3 +30,6 @@ jobs:
 
       - name: Run tests
         run: yarn test
+
+      - name: Build homedocs
+        run: yarn workspace cx-theme-variables run build && yarn --cwd homedocs build
