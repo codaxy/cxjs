@@ -293,6 +293,7 @@ export interface GridConfig<T = any> extends StyledContainerConfig {
    selection?:
       | CreateConfig<typeof KeySelection>
       | CreateConfig<typeof PropertySelection>
+      // also accepts custom selections, because SimpleSelection has no members besides those of Selection
       | CreateConfig<typeof SimpleSelection>;
 
    /** A grouping definition, field name, or an array of grouping level definitions. */
