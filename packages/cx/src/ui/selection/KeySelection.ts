@@ -8,7 +8,7 @@ import { Ref } from "../../data/Ref";
 import { View } from "../../data/View";
 import { Prop } from "../Prop";
 
-export interface KeySelectionConfig extends Omit<SelectionConfig, "bind"> {
+export interface KeySelectionConfig extends SelectionConfig {
    /** Binding path or a ref for selection state. */
    bind?: string | AccessorChain<any> | Ref<any>;
 
@@ -31,7 +31,7 @@ export class KeySelection extends Selection {
    declare storage: string;
 
    constructor(config?: KeySelectionConfig) {
-      super(config as SelectionConfig);
+      super(config);
    }
 
    init(): void {

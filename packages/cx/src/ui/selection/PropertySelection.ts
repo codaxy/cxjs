@@ -21,9 +21,6 @@ export interface PropertySelectionConfig {
 
    /** Index binding. */
    index?: Binding;
-
-   /** Binding path for selection state. */
-   bind?: string;
 }
 
 export class PropertySelection extends Selection {
