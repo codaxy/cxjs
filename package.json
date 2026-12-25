@@ -41,13 +41,13 @@
     "react-dom": "^19.2.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.5",
+    "@babel/core": "^7.29.6",
     "@babel/plugin-transform-react-jsx": "^7.27.1",
     "@babel/preset-env": "^7.28.5",
     "@babel/register": "^7.28.3",
     "env-test": "^1.0.0",
     "prettier": "^3.3.3",
-    "webpack-dev-server": "^5.2.2"
+    "webpack-dev-server": "^5.2.6"
   },
   "resolutions": {
     "@babel/helper-define-polyfill-provider": "^0.1.5",

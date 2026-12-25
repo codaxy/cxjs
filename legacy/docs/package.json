@@ -21,7 +21,7 @@
     "whatwg-fetch": "^3.6.20"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.5",
+    "@babel/core": "^7.29.6",
     "@babel/preset-env": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",
     "@types/node": "^25.0.3",
@@ -50,7 +50,7 @@
     "webpack-cleanup-plugin": "^0.5.1",
     "webpack-cli": "^5.1.4",
     "webpack-combine-loaders": "^2.0.4",
-    "webpack-dev-server": "^5.2.2",
+    "webpack-dev-server": "^5.2.6",
     "webpack-merge": "^6.0.1"
   }
 }
