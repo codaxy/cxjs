@@ -1,9 +1,11 @@
 import { describe, it } from "vitest";
+import { BubbleGraph } from "../../charts/BubbleGraph";
+import { PieSlice } from "../../charts/PieChart";
 import { createModel } from "../../data/createAccessorModelProxy";
 import { Grid } from "../../widgets/grid/Grid";
 import { KeySelection } from "./KeySelection";
 import { PropertySelection } from "./PropertySelection";
-import { Selection, SimpleSelection, SimpleSelectionConfig } from "./Selection";
+import { Selection, SelectionConfig, SimpleSelection } from "./Selection";
 
 describe("Selection types", () => {
    const m = createModel<{ records: { id: number }[]; selection: any }>();
@@ -33,18 +35,24 @@ describe("Selection types", () => {
    });
 
    it("can be custom", () => {
-      interface CustomSelectionConfig extends SimpleSelectionConfig {
+      interface CustomSelectionConfig extends SelectionConfig {
+         path?: string;
          limit?: number;
       }
 
       class CustomSelection extends Selection {
+         declare path?: string;
+         declare limit?: number;
+
          constructor(config?: CustomSelectionConfig) {
             super(config);
          }
       }
 
       <cx>
-         <Grid records={m.records} selection={{ type: CustomSelection, bind: "selection", limit: 3 }} />
+         <Grid records={m.records} selection={{ type: CustomSelection, path: "selection", limit: 3 }} />
+         <PieSlice value={1} selection={{ type: CustomSelection, path: "selection", limit: 3 }} />
+         <BubbleGraph selection={{ type: CustomSelection, path: "selection", limit: 3 }} />
       </cx>;
    });
 });
