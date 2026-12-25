@@ -45,7 +45,7 @@
     "style-loader": "^4.0.0",
     "svg-url-loader": "^8.0.0",
     "url-loader": "^4.1.1",
-    "webpack": "^5.103.0",
+    "webpack": "^5.104.1",
     "webpack-bundle-analyzer": "^4.10.2",
     "webpack-cleanup-plugin": "^0.5.1",
     "webpack-cli": "^5.1.4",
