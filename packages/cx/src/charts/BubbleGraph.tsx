@@ -38,7 +38,7 @@ export interface BubbleGraphConfig extends WidgetConfig {
    rField?: string;
 
    /** Selection configuration. */
-   selection?: Create<typeof Selection> | Create<typeof KeySelection> | Create<typeof PropertySelection> | Create<typeof SimpleSelection>;
+   selection?: Create<typeof KeySelection> | Create<typeof PropertySelection> | Create<typeof SimpleSelection>;
 }
 
 export interface BubbleGraphInstance extends Instance {

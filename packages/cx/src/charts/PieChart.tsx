@@ -519,7 +519,6 @@ export interface PieSliceConfig extends StyledContainerConfig {
 
   /** Selection configuration. */
   selection?:
-    | CreateConfig<typeof Selection>
     | CreateConfig<typeof KeySelection>
     | CreateConfig<typeof PropertySelection>
     | CreateConfig<typeof SimpleSelection>;
