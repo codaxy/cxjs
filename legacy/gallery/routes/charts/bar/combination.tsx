@@ -22,7 +22,6 @@ class PageController extends Controller {
 
 var barSelection = new PropertySelection({
    keyField: 'id',
-   bind: '$page.selection',
    record: { bind: '$point' },
    index: { bind: '$index' },
    records: { bind: '$page.points' }
@@ -108,7 +107,7 @@ export default <cx>
                         }
                      }
                   ]}
-                  selection={{type: PropertySelection, keyField: 'id', bind: '$page.selection' }}/>
+                  selection={{type: PropertySelection, keyField: 'id' }}/>
         </FlexRow>
     </Section>
 </cx>
