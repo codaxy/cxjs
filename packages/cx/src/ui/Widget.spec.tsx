@@ -25,7 +25,7 @@ describe("ControllerProp type safety", () => {
       }
    }
 
-   it.skip("rejects CreateConfig missing required properties", () => {
+   it("rejects CreateConfig missing required properties", () => {
       // @ts-expect-error - multiplier is required
       const controller: ControllerProp = validateConfig({
          type: RequiredPropController,
@@ -50,5 +50,21 @@ describe("ControllerProp type safety", () => {
          validProp: "wrong type",
       });
       assert.ok(controller);
+   });
+
+   it("checks classes with a required constructor parameter", () => {
+      class RequiredConfigController extends Controller {
+         constructor(config: RequiredPropControllerConfig) {
+            super(config);
+         }
+      }
+
+      assert.ok(validateConfig({ type: RequiredConfigController, multiplier: 2 }));
+
+      // @ts-expect-error - multiplier is required
+      assert.ok(validateConfig({ type: RequiredConfigController }));
+
+      // @ts-expect-error - nonExistingProp does not exist
+      assert.ok(validateConfig({ type: RequiredConfigController, multiplier: 2, nonExistingProp: 1 }));
    });
 });
