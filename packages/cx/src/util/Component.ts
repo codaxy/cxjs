@@ -15,7 +15,7 @@ export type ComponentConstructor<T extends Component = Component> =
 
 /** Extract the config type from a Component class constructor */
 export type ComponentConfigType<T> = T extends abstract new (
-   config?: infer C,
+   config: infer C,
 ) => any
    ? C & { isComponentType?: never }
    : unknown;
