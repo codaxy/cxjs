@@ -3,7 +3,7 @@ import { createModel } from "../../data/createAccessorModelProxy";
 import { Grid } from "../../widgets/grid/Grid";
 import { KeySelection } from "./KeySelection";
 import { PropertySelection } from "./PropertySelection";
-import { Selection, SimpleSelection } from "./Selection";
+import { Selection, SimpleSelection, SimpleSelectionConfig } from "./Selection";
 
 describe("Selection types", () => {
    const m = createModel<{ records: { id: number }[]; selection: any }>();
@@ -33,8 +33,12 @@ describe("Selection types", () => {
    });
 
    it("can be custom", () => {
+      interface CustomSelectionConfig extends SimpleSelectionConfig {
+         limit?: number;
+      }
+
       class CustomSelection extends Selection {
-         constructor(config?: { bind?: string; limit?: number }) {
+         constructor(config?: CustomSelectionConfig) {
             super(config);
          }
       }
