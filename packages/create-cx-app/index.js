@@ -1,12 +1,11 @@
-#! /usr/bin/env node
+#!/usr/bin/env node
 
-const { createNewApp } = require("cx-cli/commands");
+const { spawnSync } = require("child_process");
+const path = require("path");
 
-const projectName = process.argv[2];
+const packagePath = require.resolve("cx-cli/package.json");
+const cli = path.join(path.dirname(packagePath), require(packagePath).bin.cx);
 
-if (!projectName) {
-   console.error('Please specify the project name.');
-   process.exit(-1);
-}
+const { status } = spawnSync(process.execPath, [cli, "create", ...process.argv.slice(2)], { stdio: "inherit" });
 
-createNewApp(projectName);
+process.exit(status ?? 1);

@@ -1,6 +1,6 @@
 {
   "name": "cx-cli",
-  "version": "26.0.0",
+  "version": "26.1.2",
   "description": "Modern CLI for scaffolding CxJS applications",
   "type": "module",
   "bin": {
@@ -37,7 +37,7 @@
   "dependencies": {
     "@clack/prompts": "^0.11.0",
     "commander": "^14.0.2",
-    "extract-zip": "^2.0.1",
+    "fflate": "^0.8.4",
     "fs-extra": "^11.3.3",
     "picocolors": "^1.1.1"
   },
