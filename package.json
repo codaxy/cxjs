@@ -47,7 +47,7 @@
     "@babel/register": "^7.28.3",
     "env-test": "^1.0.0",
     "prettier": "^3.3.3",
-    "webpack-dev-server": "^5.2.2"
+    "webpack-dev-server": "^5.2.6"
   },
   "resolutions": {
     "@babel/helper-define-polyfill-provider": "^0.1.5",
