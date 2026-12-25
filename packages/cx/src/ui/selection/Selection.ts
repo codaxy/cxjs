@@ -9,9 +9,6 @@ export interface SelectionOptions {
 }
 
 export interface SelectionConfig {
-   /** Binding path for selection state. */
-   bind?: string | AccessorChain<any>;
-
    /** Record binding. */
    record?: Prop<any>;
 
@@ -90,7 +87,16 @@ Selection.prototype.toggle = false;
 
 Selection.namespace = "ui.selection.";
 
+export interface SimpleSelectionConfig extends SelectionConfig {
+   /** Binding path for selection state. */
+   bind?: string | AccessorChain<any>;
+}
+
 export class SimpleSelection extends Selection {
+   constructor(config?: SimpleSelectionConfig) {
+      super(config);
+   }
+
    isSelected(store: View, record: any, index: any): boolean {
       return this.getIsSelectedDelegate(store)(record, index);
    }

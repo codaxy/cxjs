@@ -22,7 +22,7 @@ import type {
 } from "../../ui/Prop";
 import type { StyledContainerConfig } from "../../ui/Container";
 import type { CreateConfig } from "../../util";
-import type { Selection, SimpleSelection } from "../../ui/selection/Selection";
+import type { SimpleSelection } from "../../ui/selection/Selection";
 import type { KeySelection } from "../../ui/selection/KeySelection";
 import type { PropertySelection } from "../../ui/selection/PropertySelection";
 import type { ArrayAdapter } from "../../ui/adapter/ArrayAdapter";
@@ -291,9 +291,9 @@ export interface GridConfig<T = any> extends StyledContainerConfig {
 
    /** Selection configuration. */
    selection?:
-      | CreateConfig<typeof Selection>
       | CreateConfig<typeof KeySelection>
       | CreateConfig<typeof PropertySelection>
+      // also accepts custom selections, because SimpleSelection has no members besides those of Selection
       | CreateConfig<typeof SimpleSelection>;
 
    /** A grouping definition, field name, or an array of grouping level definitions. */
