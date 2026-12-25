@@ -1,6 +1,6 @@
 import path from "path";
 import fs from "fs-extra";
-import extract from "extract-zip";
+import { unzipSync } from "fflate";
 import { fileURLToPath } from "url";
 import type { TemplatesManifest } from "../types/templates.js";
 
@@ -20,10 +20,7 @@ export async function loadTemplateConfig(): Promise<TemplatesManifest> {
 /**
  * Download template from URL using native fetch API
  */
-export async function downloadTemplate(
-  url: string,
-  destPath: string
-): Promise<void> {
+export async function downloadTemplate(url: string): Promise<Uint8Array> {
   const response = await fetch(url, {
     redirect: "follow",
     signal: AbortSignal.timeout(30000), // 30s timeout
@@ -35,32 +32,44 @@ export async function downloadTemplate(
     );
   }
 
-  const buffer = await response.arrayBuffer();
-  await fs.writeFile(destPath, Buffer.from(buffer));
+  return new Uint8Array(await response.arrayBuffer());
 }
 
 /**
- * Extract ZIP template to target directory
+ * Extract the files of srcFolder from a ZIP template to target directory
  */
 export async function extractZipTemplate(
-  zipPath: string,
+  zip: Uint8Array,
   targetDir: string,
-  srcFolder: string,
-  projectName: string
+  srcFolder: string
 ): Promise<void> {
-  const parentDir = path.dirname(targetDir);
+  const root = path.resolve(targetDir);
+  const prefix = srcFolder + "/";
 
-  // Extract to parent directory
-  await extract(zipPath, { dir: parentDir });
+  const entries = Object.entries(
+    unzipSync(zip, {
+      filter: ({ name }) => name.startsWith(prefix) && !name.endsWith("/"),
+    })
+  ).map(([name, content]) => ({
+    name,
+    content,
+    filePath: path.resolve(root, name.slice(prefix.length)),
+  }));
 
-  // Rename from srcFolder to projectName
-  const extractedPath = path.join(parentDir, srcFolder);
-  if (!(await fs.pathExists(extractedPath))) {
+  if (entries.length === 0) {
     throw new Error(`Expected folder "${srcFolder}" not found in ZIP`);
   }
 
-  await fs.rename(extractedPath, targetDir);
-  await fs.unlink(zipPath);
+  // Check all paths before writing, so nothing is created from an invalid ZIP
+  for (const { name, filePath } of entries) {
+    if (!filePath.startsWith(root + path.sep)) {
+      throw new Error(`Invalid file path in ZIP: ${name}`);
+    }
+  }
+
+  for (const { filePath, content } of entries) {
+    await fs.outputFile(filePath, content);
+  }
 }
 
 /**

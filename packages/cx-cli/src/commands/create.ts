@@ -3,7 +3,6 @@ import pc from "picocolors";
 import path from "path";
 import fs from "fs-extra";
 import { execSync } from "child_process";
-import os from "os";
 import {
   loadTemplateConfig,
   downloadTemplate,
@@ -107,16 +106,9 @@ export async function create(name: string | undefined, options: CreateOptions) {
   spinner.start("Downloading template...");
 
   try {
-    const tempZip = path.join(os.tmpdir(), `cx-template-${Date.now()}.zip`);
-
-    await downloadTemplate(selectedTemplate.url, tempZip);
+    const zip = await downloadTemplate(selectedTemplate.url);
     spinner.message("Extracting template...");
-    await extractZipTemplate(
-      tempZip,
-      targetDir,
-      selectedTemplate.srcFolder,
-      projectName
-    );
+    await extractZipTemplate(zip, targetDir, selectedTemplate.srcFolder);
     spinner.stop("Template downloaded!");
 
     // Update package.json with project name

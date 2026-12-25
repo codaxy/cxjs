@@ -1,5 +1,15 @@
 # Changelog
 
+## [26.1.2] - 2026-12-25
+
+### 🔒 Security
+
+- Replaced `extract-zip`, which has unpatched vulnerabilities, with `fflate`. Paths outside of the project directory are rejected
+
+### 🔄 Changed
+
+- Templates are extracted directly to the project directory, without temporary files and folders next to it
+
 ## [26.1.1] - 2026-01-28
 
 ### 🚀 Complete Rewrite

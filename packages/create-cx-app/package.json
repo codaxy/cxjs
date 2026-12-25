@@ -1,6 +1,6 @@
 {
   "name": "create-cx-app",
-  "version": "21.7.0",
+  "version": "26.0.0",
   "description": "Utility app to support `yarn create` command",
   "main": "./index.js",
   "scripts": {
@@ -19,10 +19,10 @@
     "template"
   ],
   "dependencies": {
-    "cx-cli": "23.12.1"
+    "cx-cli": "^26.1.2"
   },
   "engines": {
-    "node": ">=4.0.0"
+    "node": ">=18"
   },
   "bin": "index.js",
   "preferGlobal": true,
