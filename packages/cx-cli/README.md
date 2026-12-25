@@ -6,7 +6,7 @@ Modern CLI tool for scaffolding [CxJS](https://cxjs.io/) applications. Built wit
 
 - 🚀 **GitHub-based Templates** - Always up-to-date templates pulled directly from GitHub
 - 💅 **Interactive UI** - Beautiful prompts powered by @clack/prompts
-- 📦 **Multiple Templates** - Choose from basic, Tailwind, Material, and more
+- 📦 **Multiple Templates** - Choose between Vite and Webpack, both with Tailwind CSS
 - 🎯 **Script Discovery** - Automatically displays available npm scripts after creation
 - ⚡ **Modern Stack** - TypeScript, Vite, and latest CxJS 26.0.0+
 
@@ -37,7 +37,7 @@ cx create
 With options:
 
 ```bash
-cx create my-app --template basic
+cx create my-app --template vite
 ```
 
 Skip dependency installation:
@@ -54,11 +54,8 @@ cx create my-app --dry-run
 
 ### Available Templates
 
-- **basic** - Basic CxJS application template
-- **tailwind** - CxJS with Tailwind CSS styling
-- **codesandbox** - CodeSandbox compatible template
-- **material-sidebar** - Material Design with sidebar navigation
-- **phone-dark** - Mobile-optimized with dark theme
+- **vite** - CxJS and Tailwind CSS with Vite
+- **tailwind** - CxJS and Tailwind CSS with Webpack
 
 ## Command Options
 
@@ -102,8 +99,7 @@ cx-cli/
 ├── src/
 │   ├── cli.ts              # Entry point & command definitions
 │   ├── commands/
-│   │   ├── create.ts       # Project creation with interactive prompts
-│   │   └── upgrade.ts      # CxJS upgrade command
+│   │   └── create.ts       # Project creation with interactive prompts
 │   ├── types/
 │   │   └── templates.ts    # TypeScript interfaces
 │   └── utils/

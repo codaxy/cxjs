@@ -10,6 +10,11 @@
 
 - Templates are extracted directly to the project directory, without temporary files and folders next to it
 
+### 🐛 Fixed
+
+- Next steps show `npm start` for templates without the `dev` script
+- Template names in the documentation
+
 ## [26.1.1] - 2026-01-28
 
 ### 🚀 Complete Rewrite

@@ -145,9 +145,10 @@ export async function create(name: string | undefined, options: CreateOptions) {
       p.note(scriptsList, "Available scripts");
     }
 
+    const startCommand = scripts?.dev ? "npm run dev" : "npm start";
     const nextSteps = installDeps
-      ? `cd ${projectName}\nnpm run dev`
-      : `cd ${projectName}\nnpm install\nnpm run dev`;
+      ? `cd ${projectName}\n${startCommand}`
+      : `cd ${projectName}\nnpm install\n${startCommand}`;
 
     p.note(nextSteps, "Next steps");
 
