@@ -51,7 +51,7 @@
     "vite": "^8.2.6",
     "vite-plugin-cx-scss-manifest": "workspace:*",
     "vite-plugin-transform-cx-imports": "workspace:*",
-    "webpack": "^5.103.0",
+    "webpack": "^5.104.1",
     "webpack-bundle-analyzer": "^4.10.2",
     "webpack-cleanup-plugin": "^0.5.1",
     "webpack-cli": "^5.1.4",
