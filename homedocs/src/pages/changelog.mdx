@@ -4,6 +4,19 @@ title: Changelog
 description: Version history and release notes
 ---
 
+## cx\@26.12.4
+
+**Changes**
+
+- `bind` is now declared only in the types of selections which use it, `KeySelection` and `SimpleSelection`. TypeScript reports an error if it is set on `PropertySelection`, which keeps the selection in the records and ignores `bind`. Custom selections whose types are based on `SelectionConfig` should declare `bind` themselves or extend the new `SimpleSelectionConfig`. Nothing changes at runtime ([#1408](https://github.com/codaxy/cxjs/pull/1408))
+
+**Fixes**
+
+- Functional components whose props extend a widget config, such as `TextFieldConfig`, or declare a property such as `visible` with its usual type compile again. Since 26.12.3, TypeScript reported an error for them. An error is now reported only if a reserved property is declared with a type the framework cannot use, e.g. `layout?: "compact" | "wide"`. See [Breaking Changes](/docs/intro/breaking-changes) ([#1439](https://github.com/codaxy/cxjs/pull/1439))
+- `validateConfig` now checks the options of classes whose constructor requires a config, e.g. `constructor(config: MyConfig)`. Previously it rejected all their options and accepted configs with required options missing ([#1409](https://github.com/codaxy/cxjs/pull/1409))
+
+---
+
 ## cx\@26.12.3
 
 **Changes**
