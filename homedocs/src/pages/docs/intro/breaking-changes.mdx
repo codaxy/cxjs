@@ -17,26 +17,26 @@ versions of the framework.
 
 ## 26.12.3
 
-### Functional components cannot declare reserved properties
+### Functional components cannot redefine reserved properties
 
 `visible`, `if`, `controller`, `layout`, `outerLayout`, `putInto` and `contentFor` are handled by the framework and are
-not passed to functional components. TypeScript now reports an error if a component declares any of them in its props,
-also through an interface it extends, such as `PureContainerConfig`. Nothing changes at runtime.
+not passed to functional components. TypeScript now reports an error if a component declares any of them with a type
+the framework cannot use. Nothing changes at runtime.
 
 ```tsx
 interface DashboardProps {
    title: string;
-   visible?: BooleanProp;
    layout?: "compact" | "wide";
 }
 
 // Property "layout" is reserved by the framework. Please use a different name.
-// Property "visible" is reserved by the framework. Please use a different name.
 const Dashboard = createFunctionalComponent((props: DashboardProps) => ...);
 ```
 
-All functional components accept these properties, so remove the ones meant for the framework, such as `visible`, from
-the props. Rename the ones meant for the component, e.g. `layout` to `variant`; they never reached the component.
+Rename such properties, e.g. `layout` to `variant`; they never reached the component.
+
+Version 26.12.3 reported an error for any declaration of these properties, also through an interface such as
+`PureContainerConfig`. Since 26.12.4, props that extend widget configs are accepted again.
 
 ## 26.12.0
 

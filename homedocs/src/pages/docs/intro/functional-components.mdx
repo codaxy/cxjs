@@ -60,4 +60,4 @@ These properties are handled by the framework and are not passed to the function
 | `outerLayout` | `Layout`     | Outer layout that wraps the component.                                                   |
 | `putInto`     | `string`     | Content placeholder name for outer layouts. Alias: `contentFor`.                         |
 
-All functional components accept these properties, so they do not need to be declared. In TypeScript, declaring any of them in the props of a component is an error. Use a different name, e.g. `variant` instead of `layout`.
+All functional components accept these properties, so they do not need to be declared. In TypeScript, declaring any of them with a different meaning, e.g. `layout?: "compact" | "wide"`, is an error. Use a different name, e.g. `variant`. Props which extend a widget config, such as `TextFieldConfig`, are fine.

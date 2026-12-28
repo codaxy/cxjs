@@ -13,6 +13,13 @@ import { Repeater } from "./Repeater";
 import { FirstVisibleChildLayout } from "./layout/FirstVisibleChildLayout";
 import { useStoreMethods } from "../hooks";
 import { AccessorChain, createAccessorModelProxy } from "../data/createAccessorModelProxy";
+import type { Create } from "../util/Component";
+import type { LookupFieldConfig } from "../widgets/form/LookupField";
+import type { TextFieldConfig } from "../widgets/form/TextField";
+import type { Container } from "./Container";
+import type { BooleanProp } from "./Prop";
+import type { PureContainerConfig } from "./PureContainer";
+import type { ControllerProp } from "./Widget";
 
 describe("createFunctionalComponent generic type safety", () => {
   interface User {
@@ -129,15 +136,58 @@ describe("createFunctionalComponent reserved properties", () => {
     layout?: "compact" | "wide";
   }
 
-  it("rejects components that declare them", () => {
+  it("rejects components that declare them with a different meaning", () => {
     // @ts-expect-error - layout is reserved
     createFunctionalComponent((props: DashboardProps) => null);
 
     // @ts-expect-error - layout is reserved
     createFunctionalComponent<DashboardProps>((props) => null);
 
+    // @ts-expect-error - layout is reserved
+    createFunctionalComponent(<T,>(props: { items: T[]; layout?: number }) => null);
+
+    // @ts-expect-error - outerLayout is reserved
+    createFunctionalComponent((props: { outerLayout?: "compact" }) => null);
+
     // @ts-expect-error - visible is reserved
-    createFunctionalComponent(<T,>(props: { items: T[]; visible?: boolean }) => null);
+    createFunctionalComponent((props: { visible?: "always" | "hover" }) => null);
+
+    // @ts-expect-error - if is reserved
+    createFunctionalComponent((props: { if?: number }) => null);
+
+    // @ts-expect-error - putInto is reserved
+    createFunctionalComponent((props: { putInto?: number }) => null);
+
+    // @ts-expect-error - contentFor is reserved
+    createFunctionalComponent((props: { contentFor?: number }) => null);
+  });
+
+  it("accepts components that declare them as the framework does", () => {
+    createFunctionalComponent((props: { visible?: boolean; if?: BooleanProp }) => null);
+    createFunctionalComponent((props: { layout?: Create<typeof Container>; putInto?: string }) => null);
+    createFunctionalComponent((props: { controller?: ControllerProp }) => null);
+    createFunctionalComponent((props: { visible?: any; layout?: any; controller?: any }) => null);
+    createFunctionalComponent((props: { layout?: unknown; outerLayout?: never }) => null);
+  });
+
+  it("accepts components that extend widget configs", () => {
+    createFunctionalComponent((props: PureContainerConfig & { title: string }) => null);
+    createFunctionalComponent((props: LookupFieldConfig) => null);
+    createFunctionalComponent<TextFieldConfig>((props) => null);
+    createFunctionalComponent(<T,>(props: TextFieldConfig & { items: T[] }) => null);
+  });
+
+  it("accepts props with open type parameters", () => {
+    function extended<P extends { label?: string }>() {
+      return createFunctionalComponent((props: P & { extra?: string }) => null);
+    }
+    function open<P>() {
+      return createFunctionalComponent((props: P) => null);
+    }
+    function explicit<P extends object>() {
+      return createFunctionalComponent<P>((props) => null);
+    }
+    assert.ok(extended() && open() && explicit());
   });
 
   it("accepts other, optional, untyped and missing props", () => {

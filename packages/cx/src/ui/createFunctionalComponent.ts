@@ -1,8 +1,10 @@
 import { flattenProps } from "../ui/flattenProps";
-import { createComponentFactory, isComponentFactory } from "../util/Component";
+import { Create, createComponentFactory, isComponentFactory } from "../util/Component";
 import { isDefined } from "../util/isDefined";
-import { ChildNode } from "./Container";
+import type { ChildNode, Container } from "./Container";
+import type { BooleanProp } from "./Prop";
 import { PureContainerBase, PureContainerConfig } from "./PureContainer";
+import type { ControllerProp } from "./Widget";
 import { UseParentLayout } from "./layout/UseParentLayout";
 
 let currentInstance: any = null;
@@ -50,29 +52,57 @@ export interface CxFunctionalComponent<Props = any> {
 }
 
 // Properties handled by the framework, which are not passed to functional components
-type ReservedProp = "visible" | "if" | "controller" | "layout" | "outerLayout" | "putInto" | "contentFor";
+interface ReservedProps {
+   visible?: BooleanProp;
+   if?: BooleanProp;
+   controller?: ControllerProp;
+   layout?: Create<typeof Container>;
+   outerLayout?: Create<typeof Container>;
+   putInto?: string;
+   contentFor?: string;
+}
 
-// Reserved properties declared in Props, except in untyped props
-type DeclaredReservedProp<Props> = string extends keyof Props ? never : Extract<keyof Props, ReservedProp>;
+// Checks if none of the values of the Declared type can be used by the framework
+type IsIncompatible<Declared, Reserved> = [Declared] extends [never]
+   ? false
+   : [Reserved] extends [Declared]
+     ? false
+     : [Extract<Declared, Reserved>] extends [never]
+       ? true
+       : false;
 
-// Resolves to Factory, or to an error message if Props declare a reserved property
-type RejectReservedProps<Props, Factory> = [DeclaredReservedProp<Props>] extends [never]
+// Reserved properties declared in Props with a different meaning, except in untyped props
+type IncompatibleProp<Props> = string extends keyof Props
+   ? never
+   : {
+        [K in keyof ReservedProps]-?: K extends keyof Props
+           ? IsIncompatible<NonNullable<Props[K]>, NonNullable<ReservedProps[K]>> extends true
+              ? K
+              : never
+           : never;
+     }[keyof ReservedProps];
+
+// Resolves to Factory, or to an error message if Props declare a reserved property with a different meaning.
+// The first condition accepts props with open type parameters, for which the second one cannot be resolved.
+type CheckReservedProps<Props, Factory> = [Props & { [key: string]: any }] extends [
+   ReservedProps & { [key: string]: any },
+]
    ? Factory
-   : `Property "${DeclaredReservedProp<Props>}" is reserved by the framework. Please use a different name.`;
+   : [IncompatibleProp<Props>] extends [never]
+     ? Factory
+     : `Property "${IncompatibleProp<Props>}" is reserved by the framework. Please use a different name.`;
 
 // Overload 1: Preserves generic factory types (e.g. <T>(props: Props<T>) => ...)
 export function createFunctionalComponent<F extends (props: any) => ChildNode | ChildNode[]>(
-   factory: RejectReservedProps<Parameters<F>[0], F>,
+   factory: CheckReservedProps<Parameters<F>[0], F>,
 ): F & { __cxFunctionalComponent: true };
 
 // Overload 2: Explicit Props type parameter (e.g. createFunctionalComponent<MyProps>(fn))
 export function createFunctionalComponent<Props>(
-   factory: RejectReservedProps<Props, (props: Props) => ChildNode | ChildNode[]>,
+   factory: CheckReservedProps<Props, (props: Props) => ChildNode | ChildNode[]>,
 ): CxFunctionalComponent<Props>;
 
-export function createFunctionalComponent(
-   factory: (props: any) => ChildNode | ChildNode[],
-): any {
+export function createFunctionalComponent(factory: (props: any) => ChildNode | ChildNode[]): any {
    if (isComponentFactory(factory)) return factory as any;
 
    return createComponentFactory(factory, (props: any = {}) => {
