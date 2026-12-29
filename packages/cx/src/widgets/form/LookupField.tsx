@@ -763,7 +763,7 @@ class LookupComponent extends VDOM.Component<
   tmpCachedResult?: Record<string, any>[];
   lastQueryId?: number;
   lastQuery?: string;
-  extraPageLoadingBlocker?: string | false;
+  extraPageLoadingBlocker?: object | false;
   unsubscribeListOnWheel?: (() => void) | null;
   unsubscribeListOnScroll?: (() => void) | null;
 
@@ -917,7 +917,8 @@ class LookupComponent extends VDOM.Component<
     } else {
       content = (
         <div
-          key="msg"
+          // a new element for each search, so that its results start at the top
+          key={`list:${this.lastQuery}`}
           ref={(el) => {
             this.dom.list = el;
             this.subscribeListOnWheel(el);
@@ -1495,6 +1496,10 @@ class LookupComponent extends VDOM.Component<
 
     if (this.queryTimeoutId) clearTimeout(this.queryTimeoutId);
 
+    //discard results of the previous query which are still loading
+    this.lastQueryId = undefined;
+    this.extraPageLoadingBlocker = false;
+
     if (q.length < widget.minQueryLength) {
       this.setState({
         status: "info",
@@ -1577,6 +1582,9 @@ class LookupComponent extends VDOM.Component<
             );
           })
           .catch((err) => {
+            //discard errors which do not belong to the last query
+            if (queryId !== this.lastQueryId) return;
+
             this.setState({ status: "error" });
             debug("Lookup query error:", err);
           });
@@ -1592,15 +1600,13 @@ class LookupComponent extends VDOM.Component<
     let { query, page, status, options } = this.state;
     if (!page) page = 1;
 
-    let blockerKey = query;
-
     if (status != "loaded") return;
 
     if (options.length < page * widget.pageSize) return; //some pages were not full which means we reached the end
 
-    if (this.extraPageLoadingBlocker === blockerKey) return;
+    if (this.extraPageLoadingBlocker) return;
 
-    this.extraPageLoadingBlocker = blockerKey;
+    let blocker = (this.extraPageLoadingBlocker = {});
 
     let params = {
       page: page + 1,
@@ -1613,7 +1619,7 @@ class LookupComponent extends VDOM.Component<
     Promise.resolve(result)
       .then((results) => {
         //discard results which do not belong to the last query
-        if (this.extraPageLoadingBlocker !== blockerKey) return;
+        if (this.extraPageLoadingBlocker !== blocker) return;
 
         this.extraPageLoadingBlocker = false;
 
@@ -1631,7 +1637,7 @@ class LookupComponent extends VDOM.Component<
         );
       })
       .catch((err) => {
-        if (this.extraPageLoadingBlocker !== blockerKey) return;
+        if (this.extraPageLoadingBlocker !== blocker) return;
         this.extraPageLoadingBlocker = false;
         this.setState({ status: "error" });
         debug("Lookup query error:", err);
