@@ -83,6 +83,9 @@ export interface ListConfig<T = any> extends StyledContainerConfig {
    /** Scroll selection into the view. Default value is false. */
    scrollSelectionIntoView?: BooleanProp;
 
+   /** Optional scroll container resolver for scrollSelectionIntoView. Defaults to the list element itself. */
+   getScrollContainer?: (el: HTMLElement) => HTMLElement | null;
+
    /** Options for data sorting. */
    sortOptions?: CollatorOptions;
 
@@ -148,6 +151,7 @@ export class List extends StyledContainerBase<ListConfig> {
    declare public itemPad?: boolean;
    declare public cached?: boolean;
    declare public scrollSelectionIntoView?: boolean;
+   declare public getScrollContainer?: (el: HTMLElement) => HTMLElement | null;
    declare public selectMode?: boolean;
    declare public selectOnTab?: boolean;
    declare public pipeKeyDown?:
@@ -577,7 +581,10 @@ class ListComponent extends VDOM.Component<ListComponentProps, ListComponentStat
       let selectedRowSelector = `.${CSS.element(baseClass, "item")}.${CSS.state("selected")}`;
       let firstSelectedRow = this.el.querySelector(selectedRowSelector);
       if (firstSelectedRow != this.selectedEl) {
-         if (firstSelectedRow) scrollElementIntoView(firstSelectedRow, true, false, 0, this.el);
+         if (firstSelectedRow) {
+            let scrollContainer = widget.getScrollContainer ? widget.getScrollContainer(this.el) : this.el;
+            scrollElementIntoView(firstSelectedRow, true, false, 0, scrollContainer);
+         }
          this.selectedEl = firstSelectedRow;
       }
    }

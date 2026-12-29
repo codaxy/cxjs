@@ -818,6 +818,7 @@ class LookupComponent extends VDOM.Component<
       sortDirection: "ASC",
       mod: "dropdown",
       scrollSelectionIntoView: true,
+      getScrollContainer: () => this.dom.list ?? null,
       cached: widget.infinite,
       ...widget.listOptions,
       records: bind("$options"),
