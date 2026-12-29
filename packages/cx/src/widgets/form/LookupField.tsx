@@ -30,6 +30,7 @@ import { isString } from "../../util/isString";
 import { isDefined } from "../../util/isDefined";
 import { isArray } from "../../util/isArray";
 import { isNonEmptyArray } from "../../util/isNonEmptyArray";
+import { scrollElementIntoView } from "../../util/scrollElementIntoView";
 import { addEventListenerWithOptions } from "../../util/addEventListenerWithOptions";
 import { List } from "../List";
 import { Selection } from "../../ui/selection/Selection";
@@ -764,6 +765,7 @@ class LookupComponent extends VDOM.Component<
   lastQueryId?: number;
   lastQuery?: string;
   extraPageLoadingBlocker?: object | false;
+  scrollToSelection?: boolean;
   unsubscribeListOnWheel?: (() => void) | null;
   unsubscribeListOnScroll?: (() => void) | null;
 
@@ -1467,6 +1469,7 @@ class LookupComponent extends VDOM.Component<
     let { data } = instance;
     if (!this.state.dropdownOpen && !data.disabled && !data.readOnly) {
       this.query("");
+      this.scrollToSelection = true;
       this.setState(
         {
           dropdownOpen: true,
@@ -1490,6 +1493,9 @@ class LookupComponent extends VDOM.Component<
     let { widget, data } = instance;
 
     this.lastQuery = q;
+
+    //results of a search start at the top
+    this.scrollToSelection = false;
 
     //do not make duplicate queries if fetchAll is enabled
     if (widget.fetchAll && this.state.status == "loading") return;
@@ -1517,10 +1523,13 @@ class LookupComponent extends VDOM.Component<
         data.visibleOptions as DataRecord[],
         q,
       );
-      this.setState({
-        options: results,
-        status: "loaded",
-      });
+      this.setState(
+        {
+          options: results,
+          status: "loaded",
+        },
+        () => this.scrollSelectionIntoView(),
+      );
     }
 
     if (widget.infinite ? widget.onQueryPage : widget.onQuery) {
@@ -1577,6 +1586,7 @@ class LookupComponent extends VDOM.Component<
                 status: "loaded",
               },
               () => {
+                this.scrollSelectionIntoView();
                 if (widget.infinite) this.onListScroll();
               },
             );
@@ -1590,6 +1600,23 @@ class LookupComponent extends VDOM.Component<
           });
       }, queryDelay);
     }
+  }
+
+  //shows the selected option after the dropdown opens
+  scrollSelectionIntoView(): void {
+    if (!this.scrollToSelection) return;
+
+    //the timeout is required because the dropdown sets its height after the list is rendered
+    setTimeout(() => {
+      if (!this.scrollToSelection || !this.dom.list) return;
+      this.scrollToSelection = false;
+      let { CSS, baseClass } = this.list as List;
+      let selectedOption = this.dom.list.querySelector(
+        `.${CSS.element(baseClass, "item")}.${CSS.state("selected")}`,
+      );
+      if (selectedOption)
+        scrollElementIntoView(selectedOption, true, false, 0, this.dom.list);
+    }, 0);
   }
 
   loadAdditionalOptionPages(): void {
