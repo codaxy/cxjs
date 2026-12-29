@@ -16,9 +16,13 @@ import UploadButtonExampleCode from "../../../examples/forms/UploadButtonExample
 
 The `UploadButton` widget provides file selection and upload functionality. It displays a styled button that opens a file picker, then uploads selected files to a specified URL using XMLHttpRequest. The button shows upload progress and supports validation before upload.
 
+The live example returns `false` from `onUploadStarting` to prevent the request, then simulates progress and a successful response locally. No files leave the browser.
+
 <CodeExample code={UploadButtonExampleCode}>
   <UploadButtonExample client:load />
 </CodeExample>
+
+To upload to a real server, set `url` to your upload endpoint and return `true` from `onUploadStarting` after validation. Use `onUploadProgress` to display progress when the event's length is computable, and check `xhr.status` in `onUploadComplete` before reporting success.
 
 ## Dynamic URLs
 

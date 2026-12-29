@@ -5,14 +5,11 @@ import {
   expr,
   isNonEmpty,
   LabelsTopLayout,
-  truthy,
 } from "cx/ui";
 import {
   Button,
-  enableMsgBoxAlerts,
   Grid,
   LabeledContainer,
-  MsgBox,
   ProgressBar,
   Repeater,
   UploadButton,
@@ -21,8 +18,6 @@ import {
   type ValidationErrorData,
 } from "cx/widgets";
 import "../../icons/lucide";
-
-enableMsgBoxAlerts();
 
 // @model
 interface FileEntry {
@@ -40,6 +35,7 @@ interface Model {
     visited: boolean;
     progress: number;
     uploadInProgress: boolean;
+    status: string;
     errors: ValidationErrorData[];
   };
   $record: FileEntry;
@@ -54,37 +50,11 @@ function formatFileSize(size: number): string {
   return `${Math.round(size / 1e3)} KB`;
 }
 
-function uploadFilesWithProgress(
-  url: string,
-  files: File[],
-  onProgress: (progress: number) => void,
-): Promise<XMLHttpRequest> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    const formData = new FormData();
-
-    files.forEach((file) => formData.append("file", file));
-
-    xhr.upload.onprogress = (e) =>
-      e.lengthComputable && onProgress(e.loaded / e.total);
-
-    xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300
-        ? resolve(xhr)
-        : reject(
-            new Error(`Failed with status: ${xhr.status} - ${xhr.statusText}`),
-          );
-
-    xhr.onerror = () => reject(new Error("Network error or request failed."));
-
-    xhr.open("POST", url);
-    xhr.send(formData);
-  });
-}
-
 // @controller
 class PageController extends Controller {
-  onUploadStarting(xhr: XMLHttpRequest, instance: any, file: File) {
+  private uploadTimer?: ReturnType<typeof setInterval>;
+
+  onUploadStarting(_xhr: XMLHttpRequest, instance: any, file: File) {
     const invalidSize = file.size > 1e6;
     const invalidType = !file.type.startsWith("image/");
 
@@ -96,32 +66,37 @@ class PageController extends Controller {
     instance.store.update(m.form.files, append, entry);
     this.store.set(m.form.visited, false);
     this.store.delete(m.form.progress);
+    this.store.delete(m.form.status);
     return false;
   }
 
-  async upload() {
-    const formInvalid = this.store.get(m.form.invalid);
-    if (formInvalid) {
+  upload() {
+    if (this.store.get(m.form.uploadInProgress)) return;
+    if (this.store.get(m.form.invalid)) {
       this.store.set(m.form.visited, true);
       return;
     }
 
+    let step = 0;
+    this.store.set(m.form.progress, 0);
     this.store.set(m.form.uploadInProgress, true);
-    try {
-      const files = this.store.get(m.form.files);
-      const response = await uploadFilesWithProgress(
-        "https://api.cxjs.io/uploads",
-        files.map((f) => f.file),
-        (progress) => this.store.set(m.form.progress, progress),
-      );
-      this.store.delete(m.form.files);
-      MsgBox.alert(`Upload completed with status ${response.status}.`);
-    } catch (err: any) {
-      console.error("Upload failed:", err);
-      MsgBox.alert(err.message);
-    } finally {
-      this.store.set(m.form.uploadInProgress, false);
-    }
+    this.store.set(m.form.status, "Simulating upload…");
+    this.uploadTimer = setInterval(() => {
+      this.store.set(m.form.progress, ++step / 5);
+      if (step === 5) {
+        clearInterval(this.uploadTimer);
+        this.store.delete(m.form.files);
+        this.store.set(
+          m.form.status,
+          "Upload complete (status: 200, simulated)",
+        );
+        this.store.set(m.form.uploadInProgress, false);
+      }
+    }, 200);
+  }
+
+  onDestroy() {
+    clearInterval(this.uploadTimer);
   }
 
   onRemoveFile(e: any, { store }: any) {
@@ -138,6 +113,9 @@ class PageController extends Controller {
 // @index
 export default (
   <div controller={PageController}>
+    <p class="mb-3 text-sm text-gray-600">
+      Local simulation. No files are sent.
+    </p>
     <ValidationGroup invalid={m.form.invalid} errors={m.form.errors}>
       <Validator
         value={m.form.files}
@@ -159,6 +137,7 @@ export default (
         multiple
         onUploadStarting="onUploadStarting"
         icon="search"
+        disabled={m.form.uploadInProgress}
       />
 
       <LabelsTopLayout vertical mod="stretch">
@@ -235,6 +214,11 @@ export default (
         />
       </div>
     </ValidationGroup>
+    <div
+      class="mt-3 text-sm text-gray-600"
+      role="status"
+      text={m.form.status}
+    />
   </div>
 );
 // @index-end

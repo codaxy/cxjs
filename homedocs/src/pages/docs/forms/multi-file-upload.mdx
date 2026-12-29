@@ -11,7 +11,7 @@ import MultiFileUploadExampleCode from "../../../examples/forms/MultiFileUploadE
 
 # Multi File Upload
 
-This example demonstrates how to use the `UploadButton` component to handle multiple file uploads with validation and progress tracking.
+This example demonstrates how to use the `UploadButton` component to handle multiple file uploads with validation and progress tracking. The live example simulates progress and completion locally; it does not send the selected files.
 
 <CodeExample code={MultiFileUploadExampleCode}>
   <MultiFileUploadExample client:load />
@@ -42,7 +42,7 @@ onUploadStarting(xhr, instance, file) {
 
 ## Progress Tracking
 
-`XMLHttpRequest` provides better support for upload progress tracking than `fetch`:
+For real uploads, pass your server endpoint to `XMLHttpRequest` and use its upload progress events. The live example above does not call this helper:
 
 ```tsx
 function uploadFilesWithProgress(url, files, onProgress) {

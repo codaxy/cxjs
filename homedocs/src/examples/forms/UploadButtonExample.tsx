@@ -1,6 +1,6 @@
 import { createModel } from "cx/data";
 import { Controller } from "cx/ui";
-import { UploadButton, MsgBox } from "cx/widgets";
+import { UploadButton } from "cx/widgets";
 import "../../icons/lucide";
 
 // @model
@@ -13,37 +13,37 @@ const m = createModel<Model>();
 
 // @controller
 class PageController extends Controller {
-  onUploadStarting(xhr: XMLHttpRequest, instance: any, file: File): boolean {
-    // Validate file type
+  private uploadTimer?: ReturnType<typeof setInterval>;
+
+  onUploadStarting(_xhr: XMLHttpRequest, _instance: unknown, file: File) {
+    clearInterval(this.uploadTimer);
     if (!file.type.startsWith("image/")) {
-      MsgBox.alert("Only images are allowed.");
+      this.store.set(m.status, "Only images are allowed.");
       return false;
     }
-    // Validate file size (max 1MB)
     if (file.size > 1e6) {
-      MsgBox.alert("File is too large (max 1MB).");
+      this.store.set(m.status, "File is too large (max 1 MB).");
       return false;
     }
-    this.store.set(m.status, `Uploading ${file.name}...`);
-    return true;
+
+    let progress = 0;
+    this.store.set(m.status, `Simulating upload of ${file.name}…`);
+    this.uploadTimer = setInterval(() => {
+      progress += 20;
+      if (progress < 100) {
+        this.store.set(m.status, `Simulated upload: ${progress}%`);
+      } else {
+        clearInterval(this.uploadTimer);
+        this.store.set(m.status, "Upload complete (status: 200, simulated)");
+      }
+    }, 200);
+
+    // Return false so UploadButton never sends the file in this demo.
+    return false;
   }
 
-  onUploadProgress(event: ProgressEvent) {
-    console.log(event);
-    if (event.lengthComputable) {
-      const percent = Math.round((event.loaded / event.total) * 100);
-      this.store.set(m.status, `Uploading... ${percent}%`);
-    }
-  }
-
-  onUploadComplete(xhr: XMLHttpRequest) {
-    console.log("completed");
-    this.store.set(m.status, `Upload complete (status: ${xhr.status})`);
-  }
-
-  onUploadError(error: any) {
-    this.store.set(m.status, "Upload failed");
-    console.error(error);
+  onDestroy() {
+    clearInterval(this.uploadTimer);
   }
 }
 // @controller-end
@@ -51,31 +51,21 @@ class PageController extends Controller {
 // @index
 export default (
   <div class="flex flex-col gap-4" controller={PageController}>
+    <p class="text-sm text-gray-600">Local simulation. No files are sent.</p>
     <div class="flex flex-wrap gap-2">
       <UploadButton
         icon="upload"
-        url="https://api.cxjs.io/uploads"
+        url="#"
         accept="image/*"
-        onUploadStarting={(xhr, instance, file) =>
-          instance.getControllerByType(PageController).onUploadStarting(xhr, instance, file)
-        }
-        onUploadProgress={(event, instance) =>
-          instance.getControllerByType(PageController).onUploadProgress(event)
-        }
-        onUploadComplete={(xhr, instance) =>
-          instance.getControllerByType(PageController).onUploadComplete(xhr)
-        }
-        onUploadError={(error, instance) =>
-          instance.getControllerByType(PageController).onUploadError(error)
-        }
+        onUploadStarting="onUploadStarting"
       >
         Upload Image
       </UploadButton>
-      <UploadButton icon="upload" url="https://api.cxjs.io/uploads" disabled>
+      <UploadButton icon="upload" disabled>
         Disabled
       </UploadButton>
     </div>
-    <div class="text-sm text-gray-600" text={m.status} />
+    <div class="text-sm text-gray-600" role="status" text={m.status} />
   </div>
 );
 // @index-end
