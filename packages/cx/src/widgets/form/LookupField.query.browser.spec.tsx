@@ -1,4 +1,4 @@
-// Searching and loading further pages while the dropdown is open. The list scrolls within the dropdown,
+// Opening the dropdown, searching and loading further pages. The list scrolls within the dropdown,
 // so the styles are loaded.
 import "../../index.scss";
 import { describe, expect, it } from "vitest";
@@ -41,10 +41,11 @@ const page = (query: string, number: number) => options(query, PAGE_SIZE, (numbe
 const queryInput = () => document.querySelector<HTMLInputElement>(".cxe-lookupfield-query")!;
 const list = () => document.querySelector<HTMLElement>(".cxe-lookupfield-scroll-container")!;
 const items = () => Array.from(document.querySelectorAll(".cxb-list .cxe-list-item"), (el) => el.textContent);
+const selectedItem = () => document.querySelector<HTMLElement>(".cxb-list .cxe-list-item.cxs-selected");
 const errorMessage = () => document.querySelector(".cxe-lookupfield-message.cxs-error");
 
-async function open(props: Record<string, any>) {
-   let store = new Store({ data: {} });
+async function open(props: Record<string, any>, data: Record<string, any> = {}) {
+   let store = new Store({ data });
    let screen = await render(
       <cx>
          <LookupField {...({ value: m.id, text: m.text, queryDelay: 0, ...props } as LookupFieldConfig<any, any>)} />
@@ -67,6 +68,12 @@ async function waitForList() {
 async function scrollList(top: number) {
    list().scrollTop = top;
    await waitForList();
+}
+
+function isInView(item: HTMLElement) {
+   let i = item.getBoundingClientRect();
+   let l = list().getBoundingClientRect();
+   return i.top >= l.top - 1 && i.bottom <= l.bottom + 1;
 }
 
 // page requests which the test answers one by one, in any order
@@ -170,6 +177,79 @@ describe("LookupField queries", () => {
          await expect.poll(() => items()[0]).toBe("a 1");
          await waitForList();
          expect(requests).toEqual([":1", ":2", "a:1"]);
+         expect(list().scrollTop).toBe(0);
+      });
+   });
+
+   describe("opening with a selected option", () => {
+      let all = options("item", 200);
+      let selected = { id: 150, text: "item 150" };
+      let multiple = { value: undefined, text: undefined, multiple: true, values: bind("values"), options: all };
+
+      const sources: Record<string, Record<string, any>> = {
+         onQuery: { onQuery: async () => all },
+         "fetchAll and cacheAll": { onQuery: async () => all, fetchAll: true, cacheAll: true },
+         "fetchAll without cacheAll": { onQuery: async () => all, fetchAll: true },
+         options: { options: all },
+         "infinite mode": {
+            infinite: true,
+            pageSize: 200,
+            onQueryPage: async ({ page }: { page: number }) => (page == 1 ? all : []),
+         },
+         "multiple mode": multiple,
+      };
+
+      for (let name in sources)
+         it(`scrolls to the selected option with ${name}`, async () => {
+            await open(sources[name], { ...selected, values: [150, 180] });
+            await expect.poll(() => items().length).toBe(200);
+            await waitForList();
+            expect(selectedItem()!.textContent).toBe("item 150");
+            expect(isInView(selectedItem()!)).toBe(true);
+         });
+
+      it("scrolls to the selected option when opened again after a search", async () => {
+         await open({ onQuery: async () => all, fetchAll: true, cacheAll: true }, selected);
+         await expect.poll(() => items().length).toBe(200);
+         await userEvent.fill(queryInput(), "item 2");
+         await expect.poll(() => items().length).toBeLessThan(200);
+         await userEvent.keyboard("{Escape}");
+         await expect.poll(queryInput).toBeNull();
+
+         await userEvent.click(document.querySelector(".cxe-lookupfield-input")!);
+         await expect.poll(() => items().length).toBe(200);
+         await waitForList();
+         expect(isInView(selectedItem()!)).toBe(true);
+      });
+
+      it("starts at the top of search results", async () => {
+         await open({ options: all }, selected);
+         await waitForList();
+         await userEvent.fill(queryInput(), "item");
+         await waitForList();
+         expect(items().length).toBe(200);
+         expect(list().scrollTop).toBe(0);
+      });
+
+      it("starts at the top of results of a search typed before the options are loaded", async () => {
+         let pages = pendingPages();
+         await open({ onQuery: (query: string) => pages.onQueryPage({ query, page: 1 }) }, selected);
+         await pages.request("", 1);
+         await userEvent.fill(queryInput(), "item");
+         await (await pages.request("item", 1)).resolve(all);
+         await waitForList();
+         expect(items().length).toBe(200);
+         expect(list().scrollTop).toBe(0);
+      });
+
+      it("does not scroll when the selection changes while the dropdown is open", async () => {
+         await open({ ...multiple, closeOnSelect: false }, { values: [5, 150] });
+         await waitForList();
+         await scrollList(0);
+         // the first selected option is far below afterwards
+         await userEvent.click(selectedItem()!);
+         await waitForList();
+         expect(selectedItem()!.textContent).toBe("item 150");
          expect(list().scrollTop).toBe(0);
       });
    });
