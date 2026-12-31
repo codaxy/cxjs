@@ -159,6 +159,30 @@ describe("LookupField queries", () => {
          expect(list().scrollTop).toBe(1000);
       });
 
+      it("scrolls to the selected option when opening the dropdown", async () => {
+         let store = new Store({ data: { id: 150, text: "item 150" } });
+         let screen = await render(
+            <cx>
+               <LookupField value={m.id} text={m.text} options={all} queryDelay={0} />
+            </cx>,
+            { store },
+         );
+         await userEvent.click(screen.container.querySelector(".cxe-lookupfield-input")!);
+         await expect.poll(queryInput).not.toBeNull();
+         await expect.poll(() => items().length).toBe(200);
+         await waitForList();
+
+         let container = list();
+         let selected = document.querySelector<HTMLElement>(".cxe-list-item.cxs-selected");
+         expect(selected).not.toBeNull();
+         expect(container.scrollTop).toBeGreaterThan(0);
+
+         let cr = container.getBoundingClientRect();
+         let sr = selected!.getBoundingClientRect();
+         expect(sr.top).toBeGreaterThanOrEqual(cr.top);
+         expect(sr.bottom).toBeLessThanOrEqual(cr.bottom);
+      });
+
       it("requests only the first page of a new search in infinite mode", async () => {
          let requests: string[] = [];
          await open({
